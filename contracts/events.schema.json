@@ -1,0 +1,275 @@
+{
+  "$defs": {
+    "ModelPullProgress": {
+      "properties": {
+        "type": {
+          "const": "model.pull.progress",
+          "default": "model.pull.progress",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "model",
+        "pct"
+      ],
+      "title": "ModelPullProgress",
+      "type": "object"
+    },
+    "NodeHeartbeat": {
+      "properties": {
+        "type": {
+          "const": "node.heartbeat",
+          "default": "node.heartbeat",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "mem_free_gb": {
+          "title": "Mem Free Gb",
+          "type": "number"
+        },
+        "gpu_util": {
+          "title": "Gpu Util",
+          "type": "number"
+        },
+        "load": {
+          "title": "Load",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "mem_free_gb",
+        "gpu_util",
+        "load"
+      ],
+      "title": "NodeHeartbeat",
+      "type": "object"
+    },
+    "NodeStatus": {
+      "enum": [
+        "offline",
+        "registered",
+        "installing",
+        "loaded",
+        "error"
+      ],
+      "title": "NodeStatus",
+      "type": "string"
+    },
+    "NodeStatusChanged": {
+      "properties": {
+        "type": {
+          "const": "node.status",
+          "default": "node.status",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/NodeStatus"
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Progress"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Human-readable cause, set on error transitions.",
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ],
+      "title": "NodeStatusChanged",
+      "type": "object"
+    },
+    "RequestRouted": {
+      "properties": {
+        "type": {
+          "const": "request.routed",
+          "default": "request.routed",
+          "title": "Type",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "src_region": {
+          "title": "Src Region",
+          "type": "string"
+        },
+        "path": {
+          "items": {
+            "$ref": "#/$defs/RouteHop"
+          },
+          "title": "Path",
+          "type": "array"
+        },
+        "chosen_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Chosen Node"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "number"
+        },
+        "carbon_gco2": {
+          "title": "Carbon Gco2",
+          "type": "number"
+        },
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "src_region",
+        "path",
+        "chosen_node",
+        "latency_ms",
+        "carbon_gco2",
+        "cache_hit"
+      ],
+      "title": "RequestRouted",
+      "type": "object"
+    },
+    "RouteHop": {
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "latency_ms"
+      ],
+      "title": "RouteHop",
+      "type": "object"
+    },
+    "StreamReset": {
+      "description": "The requested ``since`` seq fell outside the replay buffer.\n\nThe client must re-hydrate from ``GET /nodes`` before trusting the stream.",
+      "properties": {
+        "type": {
+          "const": "stream.reset",
+          "default": "stream.reset",
+          "title": "Type",
+          "type": "string"
+        },
+        "reason": {
+          "default": "replay buffer exhausted; re-hydrate from GET /nodes",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "title": "StreamReset",
+      "type": "object"
+    }
+  },
+  "description": "Envelope for everything sent over ``/events``.",
+  "properties": {
+    "seq": {
+      "description": "Monotonic per control-plane process.",
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+    },
+    "payload": {
+      "discriminator": {
+        "mapping": {
+          "model.pull.progress": "#/$defs/ModelPullProgress",
+          "node.heartbeat": "#/$defs/NodeHeartbeat",
+          "node.status": "#/$defs/NodeStatusChanged",
+          "request.routed": "#/$defs/RequestRouted",
+          "stream.reset": "#/$defs/StreamReset"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NodeHeartbeat"
+        },
+        {
+          "$ref": "#/$defs/NodeStatusChanged"
+        },
+        {
+          "$ref": "#/$defs/ModelPullProgress"
+        },
+        {
+          "$ref": "#/$defs/RequestRouted"
+        },
+        {
+          "$ref": "#/$defs/StreamReset"
+        }
+      ],
+      "title": "Payload"
+    }
+  },
+  "required": [
+    "seq",
+    "payload"
+  ],
+  "title": "Event",
+  "type": "object"
+}

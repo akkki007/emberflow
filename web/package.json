@@ -1,0 +1,13 @@
+{
+  "name": "emberflow-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "gen:types": "openapi-typescript ../contracts/openapi.json -o src/types/api.ts && json2ts ../contracts/events.schema.json -o src/types/events.ts"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4",
+    "openapi-typescript": "^7.4.4"
+  }
+}

@@ -1,0 +1,909 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Emberflow Control Plane (mock)",
+    "description": "Phase 0 mock. Same contract as the real control plane.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "summary": "Get Catalog",
+        "description": "The allowlist. The UI's model dropdown is built from exactly this.",
+        "operationId": "get_catalog_catalog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nodes": {
+      "get": {
+        "summary": "List Nodes",
+        "description": "Full snapshot. Reconnecting clients call this, then resume at ``seq``.",
+        "operationId": "list_nodes_nodes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nodes/{node_id}": {
+      "get": {
+        "summary": "Get Node",
+        "operationId": "get_node_nodes__node_id__get",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Node"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nodes/{node_id}/model": {
+      "post": {
+        "summary": "Assign Model",
+        "description": "Validate against the allowlist and memory headroom, then start the pull.",
+        "operationId": "assign_model_nodes__node_id__model_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignModelRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Assign Model Nodes  Node Id  Model Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unload Model",
+        "operationId": "unload_model_nodes__node_id__model_delete",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Unload Model Nodes  Node Id  Model Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/regions": {
+      "get": {
+        "summary": "List Regions",
+        "operationId": "list_regions_regions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Region"
+                  },
+                  "type": "array",
+                  "title": "Response List Regions Regions Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Region",
+        "operationId": "create_region_regions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Region"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Region"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/route": {
+      "post": {
+        "summary": "Route",
+        "description": "Score candidates, pick a node, emit the animation event.",
+        "operationId": "route_route_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Accelerator": {
+        "type": "string",
+        "enum": [
+          "cuda",
+          "rocm",
+          "metal",
+          "cpu"
+        ],
+        "title": "Accelerator",
+        "description": "What the node runs inference on.\n\nThe plan originally spoke only of VRAM. Nodes without a discrete GPU report\n``CPU`` and use system RAM for the same headroom check, so the memory guard\nis one code path rather than a special case per node."
+      },
+      "AssignModelRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Friendly name from the catalog. Rejected if not allowlisted.",
+            "examples": [
+              "llama3.2-3b"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "AssignModelRequest"
+      },
+      "CandidateScore": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "carbon_gco2": {
+            "type": "number",
+            "title": "Carbon Gco2"
+          },
+          "cost_usd": {
+            "type": "number",
+            "title": "Cost Usd"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "Blended cost; lower wins. None when the node was rejected \u2014 a rejected node has no score, and 0.0 would read as the best one."
+          },
+          "rejected_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "latency_ms",
+          "carbon_gco2",
+          "cost_usd"
+        ],
+        "title": "CandidateScore",
+        "description": "One row of the decision engine's working. Logged, and shown in the UI."
+      },
+      "CarbonSource": {
+        "type": "string",
+        "enum": [
+          "live",
+          "cached",
+          "estimated"
+        ],
+        "title": "CarbonSource",
+        "description": "Provenance of a carbon number, so the UI never implies more than it knows."
+      },
+      "CatalogResponse": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSpec"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "type": "object",
+        "required": [
+          "models"
+        ],
+        "title": "CatalogResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Link": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Latency Ms"
+          },
+          "bandwidth_mbps": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bandwidth Mbps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "latency_ms",
+          "bandwidth_mbps"
+        ],
+        "title": "Link",
+        "description": "A weighted edge between two nodes, used by the decision engine."
+      },
+      "ModelSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Friendly name; the only form the browser ever sends."
+          },
+          "ollama_tag": {
+            "type": "string",
+            "title": "Ollama Tag",
+            "description": "Exact tag passed to `ollama pull`. Server-side only."
+          },
+          "mem_required_gb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mem Required Gb",
+            "description": "Headroom needed to load. Checked against node.mem_free_gb."
+          },
+          "params_b": {
+            "type": "number",
+            "title": "Params B",
+            "description": "Parameter count in billions."
+          },
+          "quantization": {
+            "type": "string",
+            "title": "Quantization"
+          },
+          "context_tokens": {
+            "type": "integer",
+            "title": "Context Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "ollama_tag",
+          "mem_required_gb",
+          "params_b",
+          "quantization",
+          "context_tokens"
+        ],
+        "title": "ModelSpec"
+      },
+      "Node": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "node-3"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "edge-sto-01"
+            ]
+          },
+          "region_id": {
+            "type": "string",
+            "title": "Region Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "accelerator": {
+            "$ref": "#/components/schemas/Accelerator",
+            "default": "cpu"
+          },
+          "accelerator_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accelerator Name",
+            "examples": [
+              "NVIDIA RTX 3060",
+              "Apple M2",
+              "CPU (12 cores)"
+            ]
+          },
+          "mem_total_gb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mem Total Gb",
+            "description": "VRAM when accelerated, system RAM on CPU nodes."
+          },
+          "mem_free_gb": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mem Free Gb"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NodeStatus",
+            "default": "offline"
+          },
+          "assigned_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Model",
+            "description": "Friendly model name from the catalog, never a raw tag."
+          },
+          "gpu_util": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Gpu Util",
+            "default": 0.0
+          },
+          "load": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Load",
+            "description": "In-flight inference requests.",
+            "default": 0
+          },
+          "max_concurrency": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Concurrency",
+            "default": 2
+          },
+          "tunnel_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tunnel Url"
+          },
+          "last_heartbeat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Heartbeat"
+          },
+          "pos": {
+            "$ref": "#/components/schemas/Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "region_id",
+          "type",
+          "mem_total_gb",
+          "mem_free_gb",
+          "pos"
+        ],
+        "title": "Node"
+      },
+      "NodeListResponse": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "Sequence this snapshot reflects; reconnect to /events?since=<seq>."
+          }
+        },
+        "type": "object",
+        "required": [
+          "nodes",
+          "regions",
+          "links",
+          "seq"
+        ],
+        "title": "NodeListResponse",
+        "description": "Full state snapshot. Clients re-hydrate from this after a stream reset."
+      },
+      "NodeStatus": {
+        "type": "string",
+        "enum": [
+          "offline",
+          "registered",
+          "installing",
+          "loaded",
+          "error"
+        ],
+        "title": "NodeStatus"
+      },
+      "NodeType": {
+        "type": "string",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
+        "title": "NodeType"
+      },
+      "Position": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Position",
+        "description": "Topology-view layout only. The map view uses the region's lat/lng."
+      },
+      "Region": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "eu-north"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "EU-North (Stockholm)"
+            ]
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "carbon_gco2_kwh": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Carbon Gco2 Kwh",
+            "description": "Grid carbon intensity, grams CO2 per kWh."
+          },
+          "carbon_source": {
+            "$ref": "#/components/schemas/CarbonSource",
+            "default": "estimated"
+          },
+          "carbon_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbon Updated At"
+          },
+          "price_usd_kwh": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Price Usd Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lng",
+          "carbon_gco2_kwh",
+          "price_usd_kwh"
+        ],
+        "title": "Region"
+      },
+      "RouteHop": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "latency_ms"
+        ],
+        "title": "RouteHop"
+      },
+      "RouteRequest": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Prompt"
+          },
+          "src_region": {
+            "type": "string",
+            "title": "Src Region"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt",
+          "src_region"
+        ],
+        "title": "RouteRequest"
+      },
+      "RouteResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "cache_hit": {
+            "type": "boolean",
+            "title": "Cache Hit"
+          },
+          "chosen_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen Node"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/RouteHop"
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "carbon_gco2": {
+            "type": "number",
+            "title": "Carbon Gco2"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateScore"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "completion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "cache_hit",
+          "chosen_node",
+          "path",
+          "latency_ms",
+          "carbon_gco2",
+          "candidates"
+        ],
+        "title": "RouteResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
