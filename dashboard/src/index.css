@@ -1,0 +1,452 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+/* emberflow dashboard — design system ported verbatim from openbounty (Notion-inspired). */
+
+@font-face {
+  font-family: "Helvetica Now Display";
+  src: url("/fonts/HelveticaNowDisplay-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme inline {
+  /* Surfaces */
+  --color-bg: #fffdfa;
+  --color-bg-soft: #f9f5f1;
+  --color-bg-elevated: #ffffff;
+  --color-bg-tinted-red: #fdf5f2;
+  --color-bg-tinted-yellow: #fdecc8;
+
+  /* Foreground */
+  --color-fg: #37352f;
+  --color-fg-display: #040404;
+  --color-fg-strong: #050505;
+  --color-fg-muted: rgba(55, 53, 47, 0.65);
+  --color-fg-faint: rgba(55, 53, 47, 0.5);
+  --color-fg-onaccent: #ffffff;
+
+  /* Borders */
+  --color-border: rgba(55, 53, 47, 0.16);
+  --color-border-strong: rgba(15, 15, 15, 0.15);
+  --color-border-hairline: #eeeeed;
+
+  /* Accent (red) — primary CTA */
+  --color-accent: #ea4e43;
+  --color-accent-hover: #d9433a;
+  --color-accent-press: #c53a32;
+  --color-accent-soft: rgba(235, 87, 87, 0.3);
+  --color-accent-text: #eb5757;
+
+  /* Link / focus blue */
+  --color-blue: #2383e2;
+  --color-blue-deep: #0a85d1;
+
+  /* Status palette (lifted from Notion's block colors, used for tier/status badges) */
+  --color-status-green: #0f7b6c;
+  --color-status-green-bg: #ddedea;
+  --color-status-yellow: #dfab01;
+  --color-status-yellow-bg: #fbf3db;
+  --color-status-red: #e03e3e;
+  --color-status-red-bg: #fbe4e4;
+  --color-status-blue: #0b6e99;
+  --color-status-blue-bg: #ddebf1;
+  --color-status-purple: #6940a5;
+  --color-status-purple-bg: #eae4f2;
+  --color-status-gray: rgba(55, 53, 47, 0.65);
+  --color-status-gray-bg: rgba(55, 53, 47, 0.07);
+
+  /* Sidebar / nav-active background — separated as a token so the
+   * dark-mode override below can flip it without touching the sidebar
+   * component (which used to hardcode rgba(55,53,47,0.08)). */
+  --color-nav-active-bg: rgba(55, 53, 47, 0.08);
+
+  /* Chart series (emberflow addition) — validated for CVD separation. */
+  --color-series-1: #0b6e99;
+  --color-series-2: #ea4e43;
+  --color-grey-zone: rgba(55, 53, 47, 0.06);
+  /* Region series (dataviz reference slots 1–4, CVD-validated). */
+  --color-region-edge: #2a78d6;
+  --color-region-pl: #eb6834;
+  --color-region-fr: #1baf7a;
+  --color-region-tx: #eda100;
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji",
+    Arial, sans-serif;
+  --font-display: "Helvetica Now Display", "Inter", ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Radii */
+  --radius-1: 3px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --radius-4: 8px;
+  --radius-5: 12px;
+
+  /* Shadows */
+  --shadow-1: 0 1px 2px 0 rgba(15, 15, 15, 0.05);
+  --shadow-2: 0 1px 2px 0 rgba(15, 15, 15, 0.1),
+    0 4px 8px 0 rgba(15, 15, 15, 0.06);
+  --shadow-3: 0 0.667px 3.502px 0 rgba(0, 0, 0, 0.008),
+    0 2.933px 7.252px 0 rgba(0, 0, 0, 0.016),
+    0 7.2px 14.462px 0 rgba(0, 0, 0, 0.02),
+    0 13.867px 28.348px 0 rgba(0, 0, 0, 0.024),
+    0 23.333px 52.123px 0 rgba(0, 0, 0, 0.03),
+    0 36px 89px 0 rgba(0, 0, 0, 0.04);
+  --shadow-popover: 0 0 0 1px rgba(15, 15, 15, 0.05),
+    0 3px 6px rgba(15, 15, 15, 0.1), 0 9px 24px rgba(15, 15, 15, 0.2);
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+/* ──────────────────────────────────────────────────────────────────
+ * Dark mode — overrides every `--color-*` token defined above when
+ * the OS / browser is in dark mode. No JS, no theme provider, no
+ * flash-on-load. Hex values lifted from Notion's dark theme so the
+ * design language stays consistent.
+ *
+ * Status pill backgrounds shift from light pastels to translucent
+ * overlays of their foreground colour, so the pill still reads at
+ * a glance against the darker page background.
+ * ────────────────────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  /* The `:not([data-theme="light"])` lets the manual toggle force
+   * light mode even when the OS is dark — the explicit attribute on
+   * <html> beats the media query because it excludes itself from the
+   * media-match rule below. */
+  :root:not([data-theme="light"]) {
+    /* Surfaces */
+    --color-bg: #191919;
+    --color-bg-soft: #202020;
+    --color-bg-elevated: #2a2a2a;
+    --color-bg-tinted-red: #3a1f1c;
+    --color-bg-tinted-yellow: #38311c;
+
+    /* Foreground */
+    --color-fg: rgba(255, 255, 255, 0.9);
+    --color-fg-display: #ffffff;
+    --color-fg-strong: #ffffff;
+    --color-fg-muted: rgba(255, 255, 255, 0.6);
+    --color-fg-faint: rgba(255, 255, 255, 0.4);
+    --color-fg-onaccent: #ffffff;
+
+    /* Borders */
+    --color-border: rgba(255, 255, 255, 0.13);
+    --color-border-strong: rgba(255, 255, 255, 0.2);
+    --color-border-hairline: rgba(255, 255, 255, 0.08);
+
+    /* Accent — same red, slightly punchier in dark mode */
+    --color-accent: #ef5b51;
+    --color-accent-hover: #f06a61;
+    --color-accent-press: #d94d44;
+    --color-accent-soft: rgba(239, 91, 81, 0.32);
+    --color-accent-text: #ff7066;
+
+    /* Link / focus blue */
+    --color-blue: #529cca;
+    --color-blue-deep: #6cb1de;
+
+    /* Status — brighter foregrounds + translucent backgrounds so pills
+     * stay readable against the dark page. */
+    --color-status-green: #4dab9a;
+    --color-status-green-bg: rgba(77, 171, 154, 0.18);
+    --color-status-yellow: #f5c45e;
+    --color-status-yellow-bg: rgba(245, 196, 94, 0.16);
+    --color-status-red: #ff7373;
+    --color-status-red-bg: rgba(255, 115, 115, 0.16);
+    --color-status-blue: #529cca;
+    --color-status-blue-bg: rgba(82, 156, 202, 0.18);
+    --color-status-purple: #9a6dd7;
+    --color-status-purple-bg: rgba(154, 109, 215, 0.18);
+    --color-status-gray: rgba(255, 255, 255, 0.55);
+    --color-status-gray-bg: rgba(255, 255, 255, 0.08);
+
+    /* Sidebar active background */
+    --color-nav-active-bg: rgba(255, 255, 255, 0.08);
+    --color-series-1: #529cca;
+    --color-series-2: #ef5b51;
+    --color-grey-zone: rgba(255, 255, 255, 0.06);
+    --color-region-edge: #3987e5;
+    --color-region-pl: #d95926;
+    --color-region-fr: #199e70;
+    --color-region-tx: #c98500;
+  }
+}
+
+/* Explicit dark override — user picked "Dark" in the toggle. Same
+ * values as the media-query block above. Duplicated rather than
+ * shared via a class because CSS variables can't be DRY'd across
+ * `:root` and an attribute selector without indirection that obscures
+ * the palette. If you change a colour, change it in BOTH places. */
+html[data-theme="dark"] {
+  --color-bg: #191919;
+  --color-bg-soft: #202020;
+  --color-bg-elevated: #2a2a2a;
+  --color-bg-tinted-red: #3a1f1c;
+  --color-bg-tinted-yellow: #38311c;
+  --color-fg: rgba(255, 255, 255, 0.9);
+  --color-fg-display: #ffffff;
+  --color-fg-strong: #ffffff;
+  --color-fg-muted: rgba(255, 255, 255, 0.6);
+  --color-fg-faint: rgba(255, 255, 255, 0.4);
+  --color-fg-onaccent: #ffffff;
+  --color-border: rgba(255, 255, 255, 0.13);
+  --color-border-strong: rgba(255, 255, 255, 0.2);
+  --color-border-hairline: rgba(255, 255, 255, 0.08);
+  --color-accent: #ef5b51;
+  --color-accent-hover: #f06a61;
+  --color-accent-press: #d94d44;
+  --color-accent-soft: rgba(239, 91, 81, 0.32);
+  --color-accent-text: #ff7066;
+  --color-blue: #529cca;
+  --color-blue-deep: #6cb1de;
+  --color-status-green: #4dab9a;
+  --color-status-green-bg: rgba(77, 171, 154, 0.18);
+  --color-status-yellow: #f5c45e;
+  --color-status-yellow-bg: rgba(245, 196, 94, 0.16);
+  --color-status-red: #ff7373;
+  --color-status-red-bg: rgba(255, 115, 115, 0.16);
+  --color-status-blue: #529cca;
+  --color-status-blue-bg: rgba(82, 156, 202, 0.18);
+  --color-status-purple: #9a6dd7;
+  --color-status-purple-bg: rgba(154, 109, 215, 0.18);
+  --color-status-gray: rgba(255, 255, 255, 0.55);
+  --color-status-gray-bg: rgba(255, 255, 255, 0.08);
+  --color-nav-active-bg: rgba(255, 255, 255, 0.08);
+  --color-series-1: #529cca;
+  --color-series-2: #ef5b51;
+  --color-grey-zone: rgba(255, 255, 255, 0.06);
+  --color-region-edge: #3987e5;
+  --color-region-pl: #d95926;
+  --color-region-fr: #199e70;
+  --color-region-tx: #c98500;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  .h-display-l {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 50px;
+    line-height: 1.1;
+    color: var(--color-fg-display);
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+
+  h2,
+  .h-display-m {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 1.15;
+    color: var(--color-fg-display);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--color-fg);
+    margin: 0;
+  }
+
+  h4 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--color-fg);
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* Component primitives — used by composed React components below. */
+@layer components {
+  .ob-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-1);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 120ms ease, border-color 120ms ease,
+      color 120ms ease;
+    white-space: nowrap;
+  }
+
+  .ob-btn-primary {
+    background: var(--color-accent);
+    color: var(--color-fg-onaccent);
+  }
+
+  .ob-btn-primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .ob-btn-primary:active {
+    background: var(--color-accent-press);
+  }
+
+  .ob-btn-secondary {
+    background: var(--color-bg-elevated);
+    color: var(--color-fg);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-1);
+  }
+
+  .ob-btn-secondary:hover {
+    background: var(--color-bg-soft);
+  }
+
+  .ob-btn-ghost {
+    background: transparent;
+    color: var(--color-fg);
+  }
+
+  .ob-btn-ghost:hover {
+    background: rgba(55, 53, 47, 0.08);
+  }
+
+  .ob-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    background: rgba(242, 241, 238, 0.6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    color: var(--color-fg);
+    outline: none;
+    box-shadow: var(--shadow-1);
+    transition: background 120ms ease, box-shadow 120ms ease;
+  }
+
+  .ob-input::placeholder {
+    color: var(--color-fg-faint);
+  }
+
+  .ob-input:focus {
+    background: var(--color-bg-elevated);
+    border-color: transparent;
+    box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.35),
+      inset 0 0 0 1px rgba(35, 131, 226, 0.57);
+  }
+
+  .ob-card {
+    background: var(--color-bg-elevated);
+    border-radius: var(--radius-4);
+    border: 1px solid var(--color-border-hairline);
+    box-shadow: var(--shadow-1);
+  }
+
+  .ob-card-flat {
+    background: var(--color-bg-elevated);
+    border-radius: var(--radius-4);
+    border: 1px solid var(--color-border-hairline);
+  }
+
+  .ob-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .ob-eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+
+  .ob-divider {
+    height: 1px;
+    background: var(--color-border-hairline);
+    width: 100%;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* Chat answers (emberflow addition): markdown in the openbounty type ramp. */
+.ef-markdown > :first-child { margin-top: 0; }
+.ef-markdown > :last-child { margin-bottom: 0; }
+.ef-markdown p, .ef-markdown ul, .ef-markdown ol, .ef-markdown pre, .ef-markdown table, .ef-markdown blockquote { margin: 0 0 12px; }
+.ef-markdown ul, .ef-markdown ol { padding-left: 22px; }
+.ef-markdown li { margin: 3px 0; }
+.ef-markdown h1, .ef-markdown h2, .ef-markdown h3, .ef-markdown h4 {
+  font-family: var(--font-sans); font-weight: 600; font-size: 16px; line-height: 1.35; margin: 18px 0 8px; letter-spacing: 0;
+  color: var(--color-fg);
+}
+.ef-markdown code {
+  font-family: var(--font-mono); font-size: 13px; background: var(--color-nav-active-bg);
+  padding: 1px 5px; border-radius: var(--radius-1);
+}
+.ef-markdown pre {
+  background: var(--color-bg-soft); border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-4); padding: 12px 14px; overflow-x: auto;
+}
+.ef-markdown pre code { background: none; padding: 0; font-size: 13px; line-height: 1.55; }
+.ef-markdown a { color: var(--color-blue); text-decoration: underline; text-underline-offset: 2px; }
+.ef-markdown table { border-collapse: collapse; font-size: 14px; }
+.ef-markdown th, .ef-markdown td { border-top: 1px solid var(--color-border-hairline); padding: 6px 10px 6px 0; text-align: left; }
+.ef-markdown blockquote { border-left: 3px solid var(--color-border); padding-left: 12px; color: var(--color-fg-muted); }
+
+/* Scrollbars (emberflow addition): thin, token-coloured, no track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: var(--color-border-strong); }
+*::-webkit-scrollbar-button { display: none; height: 0; width: 0; }

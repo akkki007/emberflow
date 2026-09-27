@@ -1,0 +1,209 @@
+{
+  "runs": {
+    "latency_only": {
+      "policy": "latency_only",
+      "n": 20000,
+      "carbon_g_per_1k": 191.47926774465716,
+      "cost_usd_per_1k": 0.8536651350000001,
+      "ttft_mean_ms": 49.188902266213,
+      "ttft_p50_ms": 55.199999999999996,
+      "ttft_p95_ms": 120.66666666666666,
+      "e2e_p50_ms": 6128.285714285714,
+      "e2e_p95_ms": 17873.574047619048,
+      "slo_met": true,
+      "hit_rate": 0.0,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 0,
+      "false_hit_rate_labelled": null,
+      "expected_false_hits_per_hit": null,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.5426,
+        "PL": 0.43535,
+        "FR": 0.019,
+        "TX": 0.00305
+      },
+      "utilisation": {
+        "Edge": 0.36679673235792826,
+        "PL": 0.08816580870167709,
+        "FR": 0.00783802289859085,
+        "TX": 0.0011999474513586525
+      }
+    },
+    "carbon_only": {
+      "policy": "carbon_only",
+      "n": 20000,
+      "carbon_g_per_1k": 11.306054877638402,
+      "cost_usd_per_1k": 0.9771261300000001,
+      "ttft_mean_ms": 4160.841707312818,
+      "ttft_p50_ms": 162.33333333333334,
+      "ttft_p95_ms": 18774.68699266348,
+      "e2e_p50_ms": 7247.926560053555,
+      "e2e_p95_ms": 24737.820377542434,
+      "slo_met": false,
+      "hit_rate": 0.0,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 0,
+      "false_hit_rate_labelled": null,
+      "expected_false_hits_per_hit": null,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.0,
+        "PL": 0.0,
+        "FR": 1.0,
+        "TX": 0.0
+      },
+      "utilisation": {
+        "Edge": 0.0,
+        "PL": 0.0,
+        "FR": 0.39924038005333756,
+        "TX": 0.0
+      }
+    },
+    "exact_match": {
+      "policy": "exact_match",
+      "n": 20000,
+      "carbon_g_per_1k": 34.51800434928824,
+      "cost_usd_per_1k": 0.822698985,
+      "ttft_mean_ms": 124.75003295929851,
+      "ttft_p50_ms": 124.5,
+      "ttft_p95_ms": 171.0,
+      "e2e_p50_ms": 4676.0,
+      "e2e_p95_ms": 12269.799999999992,
+      "slo_met": true,
+      "hit_rate": 0.0537,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 1074,
+      "false_hit_rate_labelled": 0.0,
+      "expected_false_hits_per_hit": 0.0,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.0014,
+        "PL": 0.06315,
+        "FR": 0.65745,
+        "TX": 0.2243
+      },
+      "utilisation": {
+        "Edge": 0.0011106122195270543,
+        "PL": 0.01290640877706222,
+        "FR": 0.26726077946359605,
+        "TX": 0.08962729484777193
+      }
+    },
+    "semantic_fixed": {
+      "policy": "semantic_fixed",
+      "n": 20000,
+      "carbon_g_per_1k": 32.605231587226505,
+      "cost_usd_per_1k": 0.7957943550000001,
+      "ttft_mean_ms": 120.88206912812073,
+      "ttft_p50_ms": 124.33333333333333,
+      "ttft_p95_ms": 169.17499999999987,
+      "e2e_p50_ms": 4494.083333333333,
+      "e2e_p95_ms": 12122.366666666665,
+      "slo_met": true,
+      "hit_rate": 0.08765,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 1297,
+      "false_hit_rate_labelled": 0.05319969159599075,
+      "expected_false_hits_per_hit": 0.0,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.001,
+        "PL": 0.05795,
+        "FR": 0.6421,
+        "TX": 0.2113
+      },
+      "utilisation": {
+        "Edge": 0.0008087037341041581,
+        "PL": 0.011972328097645518,
+        "FR": 0.2605760778101575,
+        "TX": 0.0844843922336195
+      }
+    },
+    "jev_fixed": {
+      "policy": "jev_fixed",
+      "n": 20000,
+      "carbon_g_per_1k": 39.24314263396928,
+      "cost_usd_per_1k": 0.8292351254,
+      "ttft_mean_ms": 154.35537629626867,
+      "ttft_p50_ms": 125.66666666666667,
+      "ttft_p95_ms": 373.7049999999999,
+      "e2e_p50_ms": 4644.75,
+      "e2e_p95_ms": 12331.0,
+      "slo_met": true,
+      "hit_rate": 0.067,
+      "jev_hit_rate": 0.0231,
+      "labelled_hits": 1055,
+      "false_hit_rate_labelled": 0.026540284360189573,
+      "expected_false_hits_per_hit": 0.027736402143254908,
+      "jev_calls_per_request": 0.05425,
+      "jev_tokens_per_request": 308.2187,
+      "route_share": {
+        "Edge": 0.0013,
+        "PL": 0.0613,
+        "FR": 0.6508,
+        "TX": 0.2196
+      },
+      "utilisation": {
+        "Edge": 0.0011599923892431619,
+        "PL": 0.012697808831679307,
+        "FR": 0.26579654319925916,
+        "TX": 0.0876970221807384
+      }
+    }
+  },
+  "gate3": {
+    "pass": true,
+    "checks": {
+      "queue_mmc": true,
+      "queue_mgc": true,
+      "latency_only_fastest_no_cache": true,
+      "carbon_only_greenest_no_cache": true,
+      "semantic_hits_more_than_exact": true,
+      "jev_fewer_false_hits_than_fixed": true,
+      "caching_cuts_carbon": true
+    },
+    "thresholds": {
+      "mmc_tol": 0.05,
+      "mgc_tol": 0.15
+    }
+  },
+  "missing_admit": 0,
+  "config": {
+    "l_slo_ms": 400.0,
+    "epsilon": 0.05,
+    "cache_capacity": 5000,
+    "jev_tau": 0.8,
+    "fixed_cosine": 0.83,
+    "nodes": [
+      {
+        "name": "Edge",
+        "rtt_ms": 10,
+        "servers": 1,
+        "carbon_mean": 500
+      },
+      {
+        "name": "PL",
+        "rtt_ms": 60,
+        "servers": 2,
+        "carbon_mean": 660
+      },
+      {
+        "name": "FR",
+        "rtt_ms": 120,
+        "servers": 1,
+        "carbon_mean": 55
+      },
+      {
+        "name": "TX",
+        "rtt_ms": 140,
+        "servers": 1,
+        "carbon_mean": 390
+      }
+    ]
+  }
+}
