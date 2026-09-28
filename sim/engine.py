@@ -38,6 +38,8 @@ class Tables:
     p_cal: dict[tuple[int, int], float]
     jev_call: dict[int, tuple[float, int]]  # request -> (latency ms, input tokens)
     admit: dict[int, tuple[bool, int, float]]  # request -> (cacheable, tokens, latency)
+    flags: dict[int, dict[str, float]]  # request -> Jev admission probabilities
+    pred_out: dict[int, float]  # request -> answer length predicted from Jev's Score
     carbon: pd.DataFrame
     mean_out_tokens: float
 
@@ -64,6 +66,10 @@ class Tables:
         adm = pd.read_parquet(C.DATA / "jev_admit.parquet")
         cacheable = (adm[["p_time_sensitive", "p_personal", "p_creative"]] < 0.5).all(axis=1)
         calls = ver.drop_duplicates("request_id")
+        # Jev length level -> tokens: median chat answer length at each level (phase 2 fit).
+        lvl = json.loads((C.RESULTS / "phase2" / "calibration.json").read_text())["admit"]["length_level_median_tokens"]
+        xs = sorted(int(k) for k in lvl)
+        pred = np.interp(adm.length_score, xs, [lvl[str(k)] for k in xs])
         return cls(
             trace=trace,
             requests=requests,
@@ -72,6 +78,9 @@ class Tables:
             jev_call={int(r): (float(l), int(t)) for r, l, t in zip(calls.request_id, calls.latency_ms, calls.input_tokens)},
             admit={int(r): (bool(c), int(t), float(l)) for r, c, t, l in
                    zip(adm.request_id, cacheable, adm.input_tokens, adm.latency_ms)},
+            flags={int(r): {"time_sensitive": float(a), "personal": float(b), "creative": float(c)}
+                   for r, a, b, c in zip(adm.request_id, adm.p_time_sensitive, adm.p_personal, adm.p_creative)},
+            pred_out={int(r): float(t) for r, t in zip(adm.request_id, pred)},
             carbon=carbon_table(),
             mean_out_tokens=float(trace.output_tokens.mean()),
         )
@@ -115,7 +124,7 @@ def reuse_truth(req: Request, entry: Request) -> bool | None:
 
 
 def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
-             capacity: int = C.CACHE_CAPACITY) -> pd.DataFrame:
+             capacity: int = C.CACHE_CAPACITY, epsilon: float = C.EPSILON) -> pd.DataFrame:
     env = simpy.Environment()
     res = {n.name: simpy.Resource(env, capacity=n.servers) for n in NODES}
     busy_s = {n.name: 0.0 for n in NODES}
@@ -127,7 +136,8 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
     rows: list[dict] = []
 
     def book_latency(ms: float) -> None:
-        vq["Z"] = max(vq["Z"] + ms - C.L_SLO_MS, 0.0)
+        # Latency debt in SLO units: grows by how far this request's TTFT overshoots.
+        vq["Z"] = max(vq["Z"] + ms / C.L_SLO_MS - 1.0, 0.0)
 
     def serve(req: Request, node: str, row: dict, admit: bool, delay_ms: float):
         spec = BY_NAME[node]
@@ -168,11 +178,17 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
             state = SystemState(req, nodes, cands, vq["Q"], vq["Z"], now)
             exact = cache.exact.get(norm_prompt(req.prompt)) if policy.uses_cache else None
             ctx = Context(exact_entry=exact, mean_out_tokens=T.mean_out_tokens)
+            jev_ms, jev_tok = T.jev_call.get(req.request_id, (0.0, 0)) if jev_called else (0.0, 0)
             if policy.uses_jev_admit:
                 ctx.cacheable = T.admit.get(req.request_id, (False, 0, 0.0))[0]
+                ctx.admit_flags = T.flags.get(req.request_id, {})
+                ctx.pred_out_tokens = T.pred_out.get(req.request_id, T.mean_out_tokens)
+            if policy.uses_jev_verify:
+                ctx.jev_ms = jev_ms
+                ctx.hit = M.hit_cost(edge, now["Edge"], jev_called, jev_ms, jev_tok,
+                                     jev_g_per_call, C.JEV_PRICE_PER_MTOK)
             a = policy.decide(state, ctx)
 
-            jev_ms, jev_tok = T.jev_call.get(req.request_id, (0.0, 0)) if jev_called else (0.0, 0)
             row = dict(request_id=req.request_id, sim_time=req.sim_time, source=req.source.value,
                        best_cosine=max((c.cosine for c in cands), default=None),
                        jev_called=jev_called, jev_tokens=jev_tok, Q=vq["Q"], Z=vq["Z"])
@@ -185,7 +201,7 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
                                          jev_g_per_call, C.JEV_PRICE_PER_MTOK)
                 cache.touch(a.entry_id)
                 truth = reuse_truth(req, T.requests[a.entry_id])
-                vq["Q"] = max(vq["Q"] + (1 - (p if p is not None else 1.0)) - C.EPSILON, 0.0)
+                vq["Q"] = max(vq["Q"] + (1 - (p if p is not None else 1.0)) - epsilon, 0.0)
                 row.update(action="jev_cache" if jev_called else "cache", region=None, entry_id=a.entry_id,
                            cosine=cos, jev_p=p, ttft_ms=ms, e2e_ms=ms, wait_ms=0.0, carbon_g=g, cost=cost,
                            correct=truth)
@@ -198,12 +214,14 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
                     g += jev_g_per_call
                     cost += jev_tok / 1e6 * C.JEV_PRICE_PER_MTOK
                 admit = a.admit and policy.uses_cache
-                if admit and policy.uses_jev_admit:  # admission call runs after the answer, off the latency path
+                # The admission check runs on every routed answer (it decides `admit`),
+                # after the answer is sent, so it costs carbon and $ but no latency.
+                if policy.uses_jev_admit:
                     _, adm_tok, _ = T.admit.get(req.request_id, (False, 0, 0.0))
                     g += jev_g_per_call
                     cost += adm_tok / 1e6 * C.JEV_PRICE_PER_MTOK
                     row["jev_tokens"] += adm_tok
-                vq["Q"] = max(vq["Q"] - C.EPSILON, 0.0)
+                vq["Q"] = max(vq["Q"] - epsilon, 0.0)
                 row.update(action="route", region=a.region, entry_id=None, cosine=None, jev_p=None,
                            carbon_g=g, cost=cost, correct=None)
                 env.process(serve(req, a.region, row, admit, jev_ms))

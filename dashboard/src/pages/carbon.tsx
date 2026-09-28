@@ -3,6 +3,7 @@ import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, T
 
 import { ChartTip, Segmented } from "@/components/app/kv-table";
 import { EmptyState, PageHeader } from "@/components/app/page-header";
+import { WhyBox } from "@/components/app/why-box";
 import { pct, REGION_COLOR, REGIONS, useResult, type CarbonOverTime } from "@/lib/api";
 
 const AXIS = { fontSize: 12, fill: "var(--color-fg-muted)" };
@@ -53,6 +54,10 @@ export function CarbonPage() {
         eyebrow="Phase 3 · Simulator"
         title="Carbon over time"
         description="Grid carbon intensity per node across the simulated days, and where each policy sent traffic hour by hour."
+      />
+      <WhyBox
+        why="The same answer can emit ten times more CO₂ depending on where and when it is computed, because each country's electricity mix changes through the day. This page shows that variation."
+        read="The top chart is how dirty each region's electricity is, hour by hour. The bottom chart shows where a chosen strategy sent requests over the same hours."
       />
       {synthetic.length > 0 && (
         <div className="ob-card-flat" style={{ padding: "12px 16px", marginBottom: 16, fontSize: 13, background: "var(--color-bg-tinted-yellow)", border: "none" }}>

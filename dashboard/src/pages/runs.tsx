@@ -2,6 +2,7 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 
 import { ChartTip } from "@/components/app/kv-table";
 import { EmptyState, PageHeader } from "@/components/app/page-header";
+import { WhyBox } from "@/components/app/why-box";
 import { GatePill } from "@/components/app/stat-card";
 import { pct, REGION_COLOR, REGIONS, useResult, type Phase3Summary, type RunSummary } from "@/lib/api";
 
@@ -69,6 +70,10 @@ export function RunsPage() {
         title="Run comparison"
         description={`Every baseline over the same ${runs[0].n.toLocaleString()}-request trace. M/G/c queue per node, TTFT SLO ${s.config.l_slo_ms} ms mean, LRU cache of ${s.config.cache_capacity.toLocaleString()} entries.`}
         actions={<GatePill pass={s.gate3.pass} />}
+      />
+      <WhyBox
+        why="To prove our idea helps, we need simpler strategies to beat. Each baseline does one obvious thing: always the fastest region, always the greenest, or a simple cache. This page shows what each one costs."
+        read="Lower carbon is better, but only counts if the strategy still meets the speed target (the SLO column). “Where requests went” shows which region each strategy used."
       />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>

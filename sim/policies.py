@@ -23,6 +23,11 @@ class Context:
     mean_out_tokens: float  # constant length guess used by the baselines
     cacheable: bool | None = None  # Jev admission gate, if the policy uses it
     estimates: dict[str, RouteEstimate] = field(default_factory=dict)
+    # Filled for policies that use Jev (the joint policy reads them):
+    pred_out_tokens: float | None = None  # from Jev's answer-length Score
+    admit_flags: dict[str, float] = field(default_factory=dict)  # time_sensitive / personal / creative
+    jev_ms: float = 0.0  # grey-zone check latency, paid by every action once Jev is called
+    hit: tuple[float, float, float] | None = None  # (TTFT ms, carbon g, usd) of serving from cache
 
 
 def route_estimates(state: SystemState, ctx: Context, out_tokens: float) -> dict[str, RouteEstimate]:

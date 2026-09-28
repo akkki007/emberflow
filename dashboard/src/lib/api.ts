@@ -126,3 +126,80 @@ export const REGION_COLOR: Record<string, string> = {
   TX: "var(--color-region-tx)",
   cache: "var(--color-status-gray)",
 };
+
+export type Run4 = RunSummary & {
+  believed_wrong_per_request: number;
+  labelled_wrong_per_request: number | null;
+  V?: number;
+  admission?: string;
+};
+
+type FrontierPoint = {
+  knob: number;
+  carbon_g_per_1k: number;
+  labelled_wrong_per_request: number | null;
+  false_hit_rate_labelled: number | null;
+  hit_rate: number;
+  ttft_mean_ms: number;
+  ttft_p95_ms: number;
+};
+
+export type Phase4Summary = {
+  runs: Record<string, Run4>;
+  oracle: Record<string, { status: string; carbon_g_per_1k: number; hit_rate: number; ttft_mean_ms: number; rho_max: number }>;
+  gate4: {
+    pass: boolean;
+    checks: Record<string, boolean>;
+    epsilon: number;
+    delta: number;
+    best_baseline: string;
+    carbon_cut_vs_best_baseline: number;
+    gap_to_bound: number;
+  };
+  attribution: {
+    no_cache_router: number;
+    semantic_fixed: { cache: number; routing: number };
+    joint: { cache: number; routing: number };
+  };
+  frontier: Record<"semantic_fixed" | "jev_fixed" | "joint", FrontierPoint[]>;
+  config: { epsilon: number; V: number; cost_weight: number; admission: string; l_slo_ms: number };
+};
+
+export type SweepPoint = {
+  V: number;
+  epsilon: number;
+  carbon_g_per_1k: number;
+  cost_usd_per_1k: number;
+  ttft_mean_ms: number;
+  ttft_p95_ms: number;
+  hit_rate: number;
+  believed_wrong_per_request: number;
+  labelled_wrong_per_request: number | null;
+  false_hit_rate_labelled: number | null;
+  slo_met: boolean;
+};
+
+export type Sweep = {
+  v_eps: SweepPoint[];
+  jev_carbon: { policy: string; jev_g_per_call: number; carbon_g_per_1k: number; ttft_mean_ms: number; hit_rate: number }[];
+  V_grid: number[];
+  eps_grid: number[];
+  jev_g_grid: number[];
+};
+
+export type QueueDebt = Record<string, {
+  hours: number[];
+  Q_mean: number[];
+  Q_max: number[];
+  Z_mean: number[];
+  Z_max: number[];
+  hit_rate: number[];
+}>;
+
+// Policy series reuse the CVD-validated region slots (fixed order, never cycled).
+export const POLICY_COLOR: Record<string, string> = {
+  semantic_fixed: "var(--color-region-edge)",
+  joint: "var(--color-region-pl)",
+  jev_fixed: "var(--color-region-fr)",
+  joint_admission_gate: "var(--color-region-tx)",
+};

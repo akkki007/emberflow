@@ -1,5 +1,6 @@
 import { CosineVsJevChart, ReliabilityChart } from "@/components/app/calibration-charts";
 import { EmptyState, PageHeader } from "@/components/app/page-header";
+import { WhyBox } from "@/components/app/why-box";
 import { KV } from "@/components/app/kv-table";
 import { GatePill, StatCard } from "@/components/app/stat-card";
 import { pct, useResult, type Calibration } from "@/lib/api";
@@ -30,6 +31,10 @@ export function CalibrationPage() {
         title="Jev calibration"
         description={`Is Jev's reuse probability trustworthy enough to bound false hits? Ground truth is ${c.n_labelled.toLocaleString()} labelled QQP pairs, split half for fitting and half for testing. Answered by ${c.models.join(", ")}.`}
         actions={<GatePill pass={c.gate2.pass} />}
+      />
+      <WhyBox
+        why="Our safety promise, “few wrong cached answers”, only holds if Jev's confidence is honest. If Jev says it is 80% sure, it should be right about 80% of the time. We test that on question pairs that humans already labelled as duplicates or not."
+        read="On the left chart, points on the dashed diagonal mean honest confidence. On the right, blue dots (true duplicates) should sit high and red dots (not duplicates) low, even where similarity alone can't tell them apart."
       />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 32 }}>

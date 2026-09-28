@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/app/page-header";
+import { WhyBox } from "@/components/app/why-box";
 import { GatePill } from "@/components/app/stat-card";
-import { useResult, type Calibration, type Phase3Summary, type Redundancy } from "@/lib/api";
+import { useResult, type Calibration, type Phase3Summary, type Phase4Summary, type Redundancy } from "@/lib/api";
 
 // Mirrors docs/PHASES.md.
 const PHASES = [
@@ -17,10 +18,12 @@ export function OverviewPage() {
   const { data: r } = useResult<Redundancy>("phase1/redundancy.json");
   const { data: c } = useResult<Calibration>("phase2/calibration.json");
   const { data: s3 } = useResult<Phase3Summary>("phase3/summary.json");
+  const { data: s4 } = useResult<Phase4Summary>("phase4/summary.json");
   const gates: Record<number, boolean | null> = {
     1: r ? r.gate1.pass : null,
     2: c ? c.gate2.pass : null,
     3: s3 ? s3.gate3.pass : null,
+    4: s4 ? s4.gate4.pass : null,
   };
 
   return (
@@ -30,10 +33,14 @@ export function OverviewPage() {
         title="Carbon-aware cache routing"
         description="Per request: reuse a semantically cached answer or route to Edge / PL / FR / TX, cutting carbon and cost while holding a latency SLO and a bound on wrong cached answers."
         actions={
-          <Link to="/runs" className="ob-btn ob-btn-primary">
-            Phase 3 results
+          <Link to="/joint" className="ob-btn ob-btn-primary">
+            Phase 4 results
           </Link>
         }
+      />
+      <WhyBox
+        why="This project was built in five stages. Each stage ends with a pass/fail check, which we call a “gate”, so we only build on top of things that were shown to work."
+        read="Each row is one stage. A green “Gate passed” means that stage's check succeeded. Click through the sidebar pages for the evidence behind each one."
       />
 
       <div className="ob-card-flat" style={{ padding: "22px 24px" }}>
