@@ -38,10 +38,8 @@ export default defineConfig({
   // Chat demo backend (FastAPI). /api/results stays on the plugin above.
   server: {
     proxy: {
-      '/api/chat': 'http://127.0.0.1:8000',
-      '/api/grid': 'http://127.0.0.1:8000',
-      '/api/status': 'http://127.0.0.1:8000',
-      '/api/cache': 'http://127.0.0.1:8000',
+      // Every /api route except /api/results (served by the plugin above).
+      '^/api/(?!results)': 'http://127.0.0.1:8000',
     },
   },
 })

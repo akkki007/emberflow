@@ -9,7 +9,7 @@ type NavItem = { label: string; href: string; Icon: IconComponent };
 
 // Views from the build plan's Frontend table get added here as their phase lands.
 const NAV: NavItem[] = [
-  { label: "Chat demo", href: "/chat", Icon: MessageSquare },
+  { label: "Live routing", href: "/chat", Icon: MessageSquare },
   { label: "Overview", href: "/", Icon: LayoutDashboard },
   { label: "Workload", href: "/workload", Icon: Repeat2 },
   { label: "Jev calibration", href: "/calibration", Icon: Gauge },
@@ -90,7 +90,7 @@ export function Sidebar() {
           lineHeight: 1.5,
         }}
       >
-        Chat demo is live. The other views replay simulator runs.
+        Live routing runs on the India fleet. The other views replay simulator runs.
       </div>
     </aside>
   );

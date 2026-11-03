@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import json
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
 import simpy
 
 from common import config as C
+from common.india import CITY, CITY_POP, rtt_ms
 from common.types import ActionKind, Candidate, NodeInfo, Request, Source, SystemState
 from sim import model as M
 from sim.policies import Context, Policy
@@ -40,6 +41,7 @@ class Tables:
     admit: dict[int, tuple[bool, int, float]]  # request -> (cacheable, tokens, latency)
     carbon: pd.DataFrame
     mean_out_tokens: float
+    users: list[dict]  # per request: the city it was asked from
 
     @classmethod
     def load(cls) -> "Tables":
@@ -74,7 +76,20 @@ class Tables:
                    zip(adm.request_id, cacheable, adm.input_tokens, adm.latency_ms)},
             carbon=carbon_table(),
             mean_out_tokens=float(trace.output_tokens.mean()),
+            users=sample_users(len(requests)),
         )
+
+
+def sample_users(n: int, seed: int = C.SEED) -> list[dict]:
+    """Where each request comes from: cities weighted by metro population."""
+    names = list(CITY_POP)
+    w = np.array([CITY_POP[c] for c in names])
+    picks = np.random.default_rng(seed).choice(len(names), size=n, p=w / w.sum())
+    return [CITY[names[i]] for i in picks]
+
+
+def user_rtts(user: dict) -> dict[str, float]:
+    return {n.name: rtt_ms(user["lat"], user["lon"], n.lat, n.lon) for n in NODES}
 
 
 class LRUCache:
@@ -122,15 +137,14 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
     cache = LRUCache(capacity)
     carbon = T.carbon.to_numpy()
     col = {name: i for i, name in enumerate(T.carbon.columns)}
-    edge = BY_NAME["Edge"]
     vq = {"Q": 0.0, "Z": 0.0}
     rows: list[dict] = []
 
     def book_latency(ms: float) -> None:
         vq["Z"] = max(vq["Z"] + ms - C.L_SLO_MS, 0.0)
 
-    def serve(req: Request, node: str, row: dict, admit: bool, delay_ms: float):
-        spec = BY_NAME[node]
+    def serve(req: Request, node: str, row: dict, admit: bool, delay_ms: float, rtt: float):
+        spec = replace(BY_NAME[node], rtt_ms=rtt)
         prefill, service = M.service_s(spec, req.prompt_tokens, req.output_tokens)
         t0 = env.now
         if delay_ms:  # a rejected Jev check runs before the request leaves the edge
@@ -152,6 +166,8 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
             yield env.timeout(max(0.0, req.sim_time - env.now))
             hour = min(int(req.sim_time // 3600), len(carbon) - 1)
             now = {n: float(carbon[hour, i]) for n, i in col.items()}
+            rtt = user_rtts(T.users[req.request_id])
+            edge_name = min(rtt, key=rtt.get)  # the cache lives at the user's nearest node
 
             cands = []
             if policy.uses_cache:
@@ -163,11 +179,11 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
                     cands.append(Candidate(e, cos, p))
             jev_called = policy.uses_jev_verify and any(c.p_correct is not None for c in cands)
 
-            nodes = [NodeInfo(n.name, n.rtt_ms, n.servers, n.decode_tok_s / T.mean_out_tokens,
+            nodes = [NodeInfo(n.name, rtt[n.name], n.servers, n.decode_tok_s / T.mean_out_tokens,
                               n.usd_per_1k_out, len(res[n.name].users) + len(res[n.name].queue)) for n in NODES]
             state = SystemState(req, nodes, cands, vq["Q"], vq["Z"], now)
             exact = cache.exact.get(norm_prompt(req.prompt)) if policy.uses_cache else None
-            ctx = Context(exact_entry=exact, mean_out_tokens=T.mean_out_tokens)
+            ctx = Context(exact_entry=exact, mean_out_tokens=T.mean_out_tokens, edge=edge_name)
             if policy.uses_jev_admit:
                 ctx.cacheable = T.admit.get(req.request_id, (False, 0, 0.0))[0]
             a = policy.decide(state, ctx)
@@ -175,13 +191,14 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
             jev_ms, jev_tok = T.jev_call.get(req.request_id, (0.0, 0)) if jev_called else (0.0, 0)
             row = dict(request_id=req.request_id, sim_time=req.sim_time, source=req.source.value,
                        best_cosine=max((c.cosine for c in cands), default=None),
-                       jev_called=jev_called, jev_tokens=jev_tok, Q=vq["Q"], Z=vq["Z"])
+                       jev_called=jev_called, jev_tokens=jev_tok, Q=vq["Q"], Z=vq["Z"],
+                       user_zone=T.users[req.request_id]["zone"], edge=edge_name)
 
             if a.kind == ActionKind.CACHE:
                 cand = next((c for c in cands if c.entry_id == a.entry_id), None)
                 cos = cand.cosine if cand else 1.0
                 p = cand.p_correct if cand and cand.p_correct is not None else (1.0 if cos >= C.GREY_HI or a.entry_id == exact else None)
-                ms, g, cost = M.hit_cost(edge, now["Edge"], jev_called, jev_ms, jev_tok,
+                ms, g, cost = M.hit_cost(replace(BY_NAME[edge_name], rtt_ms=rtt[edge_name]), now[edge_name], jev_called, jev_ms, jev_tok,
                                          jev_g_per_call, C.JEV_PRICE_PER_MTOK)
                 cache.touch(a.entry_id)
                 truth = reuse_truth(req, T.requests[a.entry_id])
@@ -206,7 +223,7 @@ def simulate(policy: Policy, T: Tables, jev_g_per_call: float = JEV_G_PER_CALL,
                 vq["Q"] = max(vq["Q"] - C.EPSILON, 0.0)
                 row.update(action="route", region=a.region, entry_id=None, cosine=None, jev_p=None,
                            carbon_g=g, cost=cost, correct=None)
-                env.process(serve(req, a.region, row, admit, jev_ms))
+                env.process(serve(req, a.region, row, admit, jev_ms, rtt[a.region]))
             rows.append(row)
 
     env.process(arrivals())

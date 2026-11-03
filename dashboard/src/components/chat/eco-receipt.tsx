@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, Leaf, Zap } from "lucide-react";
 
 import type { Admission, Decision, Receipt } from "@/lib/chat";
-import { REGION_COLOR } from "@/lib/api";
+import { fmtInr } from "@/lib/india";
 
 const fmtG = (g: number) => (g >= 1 ? `${g.toFixed(2)} g` : `${(g * 1000).toFixed(g * 1000 >= 10 ? 0 : 1)} mg`);
 const fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(0)} ms`);
@@ -13,10 +13,10 @@ export function DecisionPill({ d, streaming }: { d?: Decision; streaming?: boole
   }
   if (d.action === "cache") return <Pill tone="green">⚡ Served from cache · cosine {d.cosine?.toFixed(2)}</Pill>;
   if (d.action === "jev_cache") return <Pill tone="green">⚡ Cache hit verified by Jev · p {d.jev_p?.toFixed(2)}</Pill>;
+  const route = d.routes.find((x) => x.node === d.region);
   return (
     <Pill tone="blue">
-      <span style={{ width: 8, height: 8, borderRadius: 2, background: REGION_COLOR[d.region ?? ""] }} />
-      Routed to {d.region}
+      Routed to {d.region}{route ? ` · ${route.city}, ${route.zone}` : ""}
       {d.jev_called && d.jev_p != null ? ` · Jev rejected cached answer (p ${d.jev_p.toFixed(2)})` : ""}
     </Pill>
   );
@@ -67,8 +67,7 @@ export function EcoReceipt({ r, admission, decision }: { r: Receipt; admission?:
           label="Served by"
           value={
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ width: 8, height: 8, borderRadius: 2, background: hit ? REGION_COLOR.cache : REGION_COLOR[r.region] }} />
-              {hit ? "Cache (Edge)" : r.region}
+              {hit ? `Cache at ${r.node}` : `${r.node} · ${r.city}`}
             </span>
           }
           hint={`zone ${r.zone}`}
@@ -83,7 +82,7 @@ export function EcoReceipt({ r, admission, decision }: { r: Receipt; admission?:
         <Metric label="CO₂ this reply" value={fmtG(r.carbon_g)} hint="estimated" />
         <Metric label="Energy" value={r.energy_wh < 0.01 ? `${(r.energy_wh * 1000).toFixed(2)} mWh` : `${r.energy_wh.toFixed(2)} Wh`} hint="modelled from tokens" />
         <Metric label="First token" value={fmtMs(r.ttft_ms)} hint={`total ${fmtMs(r.total_ms)}`} />
-        <Metric label="Cost" value={`$${r.cost_usd.toFixed(r.cost_usd < 0.001 ? 5 : 4)}`} hint={hit ? "Jev only" : r.model} />
+        <Metric label="Cost" value={fmtInr(r.cost_inr)} hint={`$${r.cost_usd.toFixed(r.cost_usd < 0.001 ? 5 : 4)} · ${hit ? (r.jev_called ? "Jev only" : "lookup only") : r.model}`} />
         <Metric label="Tokens" value={`${r.tokens_in} → ${r.tokens_out}`} hint="in → out" />
       </div>
 

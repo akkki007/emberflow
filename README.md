@@ -48,7 +48,21 @@ uv run python -m sim.run               # queue check + all baselines → results
 uv run python -m sim.run --skip-queue  # reuse the saved queue check (~2 min saved)
 ```
 
+## Phase 4
+
+```bash
+uv run python -m sim.run --skip-queue --sweep   # baselines + joint policy + sweeps -> results/phase3, results/phase4
+uv run python scripts/observe.py --every 3600   # optional: collect grid history without the server
+```
+
 ## Chat demo
+
+Runs without keys: no `OPENAI_API_KEY` → dry run (real routing, placeholder
+text, nothing cached to disk); no `TYPESAFE_API_KEY` → grey-zone matches count
+as misses and caching uses keyword rules; no `ELECTRICITYMAPS_TOKEN` →
+synthetic grid (marked *). Open `/chat?city=Chennai` to preselect a city, or
+use "Detect" (GeoIP via ipapi.co, only on click). The header switches between
+the joint policy (phase 4) and the rules baseline.
 
 A ChatGPT-style page (`/chat`): each answer comes from the semantic cache (Jev
 checks grey-zone matches live) or from the region whose grid is cleanest right
@@ -57,9 +71,19 @@ intensity and renewable share (live, Electricity Maps), estimated energy and
 CO₂, cost, time to first token, and CO₂ saved vs latency-only routing.
 
 `.env` (gitignored) needs `OPENAI_API_KEY`, `TYPESAFE_API_KEY`,
-`ELECTRICITYMAPS_TOKEN`. Zones: Edge = IN-WE, PL, FR, US-TEX-ERCO. Answers
-come from `gpt-4o-mini`; regions are simulated in front of it (network delay +
-that zone's live intensity). Energy per token is modelled, not measured.
+`ELECTRICITYMAPS_TOKEN`. The fleet is India-only (`server/india.py`): the 5
+Electricity Maps zones IN-NO, IN-WE, IN-SO, IN-EA, IN-NE with 3 nodes each.
+The user picks a city first; that sets their zone, their cache edge (nearest
+node) and the network delay to every node (from distance). Answers come from
+`gpt-4o-mini`; nodes are simulated in front of it (delay + queue + that zone's
+live intensity). Queues include simulated background traffic, adjustable per
+zone from the page. Energy per token is modelled, not measured.
+
+The page (`/chat`, "Live routing") shows the India map coloured by live grid
+intensity, every node's load, the path each answer took, a step-by-step
+decision trace, the full 15-node scoring table and the formulas with the
+request's own numbers. The map asset is built once from datameet boundaries:
+`python scripts/build_india_map.py` (needs `data/raw/geo/dm_states.geojson`).
 
 ```bash
 uv run uvicorn server.app:app --port 8000     # backend

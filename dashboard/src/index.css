@@ -450,3 +450,26 @@ html[data-theme="dark"] {
 }
 *::-webkit-scrollbar-thumb:hover { background-color: var(--color-border-strong); }
 *::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+
+/* Live routing map (emberflow addition). */
+@keyframes ef-dash { to { stroke-dashoffset: -24; } }
+@keyframes ef-ping { 0% { r: 6; opacity: 0.55; } 100% { r: 20; opacity: 0; } }
+.ef-path-live { stroke-dasharray: 6 6; animation: ef-dash 0.6s linear infinite; }
+.ef-ping { animation: ef-ping 1.6s ease-out infinite; }
+.ef-state { transition: fill 400ms ease, opacity 150ms ease; }
+.ef-node { cursor: pointer; }
+.ef-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--color-border-hairline); }
+.ef-tab {
+  appearance: none; background: none; border: 0; cursor: pointer; font: inherit; font-size: 13px;
+  padding: 8px 10px; color: var(--color-fg-muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.ef-tab[aria-selected="true"] { color: var(--color-fg); font-weight: 500; border-bottom-color: var(--color-fg); }
+.ef-tab:hover { color: var(--color-fg); }
+.ef-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ef-table th { font-weight: 500; color: var(--color-fg-faint); text-align: right; padding: 6px 8px; white-space: nowrap; }
+.ef-table td { padding: 6px 8px; text-align: right; border-top: 1px solid var(--color-border-hairline); white-space: nowrap; }
+.ef-table th:first-child, .ef-table td:first-child { text-align: left; padding-left: 0; }
+.ef-table tbody tr { transition: background 120ms ease; }
+.ef-table tbody tr:hover { background: var(--color-nav-active-bg); }
+.ef-mono { font-family: var(--font-mono); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .ef-path-live, .ef-ping { animation: none; } }

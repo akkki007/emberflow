@@ -1,10 +1,11 @@
-"""Node specs and grid carbon traces.
+"""Node specs and grid carbon traces for the India fleet (common/india.py).
 
 Every number here is a modelling assumption, grouped in one place so a sweep can
-override it. Carbon traces are synthetic: a daily shape anchored to published
-annual means for each grid, plus AR(1) day-to-day noise. Real hourly data
-(Electricity Maps CSV export: `datetime`, `carbon_intensity`) dropped at
-data/raw/carbon/<NODE>.csv replaces the synthetic trace for that node.
+override it. Carbon per node is its zone's intensity: measured hourly history
+(data/carbon/history.csv, written by the live server's sampler) where a zone
+has at least MIN_HISTORY_H hours of it, else a synthetic daily shape around a
+rough published mean plus AR(1) day-to-day noise. The source is recorded per
+zone in `carbon_table().attrs["source"]`.
 """
 
 from __future__ import annotations
@@ -15,12 +16,16 @@ import numpy as np
 import pandas as pd
 
 from common import config as C
+from common.india import IST, SITES, ZONES, zone_shape
+
+HISTORY = C.DATA / "carbon" / "history.csv"
+MIN_HISTORY_H = 24
 
 
 @dataclass(frozen=True)
 class NodeSpec:
     name: str
-    rtt_ms: float
+    rtt_ms: float  # per user: engines replace it per request (common.india.rtt_ms)
     servers: int
     decode_tok_s: float  # output tokens/s per server
     prefill_tok_s: float  # prompt tokens/s per server
@@ -29,65 +34,67 @@ class NodeSpec:
     pue: float
     usd_per_1k_out: float
     usd_per_1k_in: float
-    # Carbon shape (gCO2/kWh): mean, relative daily amplitude, local UTC offset,
-    # and hour of the daily minimum (solar dip for TX, night for others).
-    carbon_mean: float
-    carbon_amp: float
-    utc_offset_h: float
-    carbon_min_hour: float
+    zone: str = ""
+    city: str = ""
+    lat: float = 0.0
+    lon: float = 0.0
 
 
-# Proposed regions from the build plan: every objective conflicts. Server counts
-# are sized to the trace's load (~0.08 req/s, ~0.5 erlangs at 60 tok/s), not to a
-# real fleet: clean FR capacity must be scarce at the daily peak, or routing
-# collapses to "always FR" (the static argmin the plan warns about).
+# Same accelerator energy model for every site; sites differ in capacity, speed,
+# PUE and price. Server counts are a proposed fleet; NE's three single-server
+# sites are the clean capacity that runs out first.
 NODES = [
-    NodeSpec("Edge", rtt_ms=10, servers=1, decode_tok_s=35, prefill_tok_s=2_500,
-             j_per_out_token=4.0, j_per_in_token=0.30, pue=1.50, usd_per_1k_out=0.0040, usd_per_1k_in=0.0010,
-             carbon_mean=500, carbon_amp=0.10, utc_offset_h=1, carbon_min_hour=3),
-    NodeSpec("PL", rtt_ms=60, servers=2, decode_tok_s=60, prefill_tok_s=6_000,
-             j_per_out_token=2.0, j_per_in_token=0.15, pue=1.20, usd_per_1k_out=0.0010, usd_per_1k_in=0.0003,
-             carbon_mean=660, carbon_amp=0.08, utc_offset_h=1, carbon_min_hour=3),
-    NodeSpec("FR", rtt_ms=120, servers=1, decode_tok_s=60, prefill_tok_s=6_000,
-             j_per_out_token=2.0, j_per_in_token=0.15, pue=1.15, usd_per_1k_out=0.0030, usd_per_1k_in=0.0008,
-             carbon_mean=55, carbon_amp=0.25, utc_offset_h=1, carbon_min_hour=4),
-    NodeSpec("TX", rtt_ms=140, servers=1, decode_tok_s=60, prefill_tok_s=6_000,
-             j_per_out_token=2.0, j_per_in_token=0.15, pue=1.20, usd_per_1k_out=0.0020, usd_per_1k_in=0.0005,
-             carbon_mean=390, carbon_amp=0.35, utc_offset_h=-6, carbon_min_hour=13),
+    NodeSpec(sid, rtt_ms=0.0, servers=srv, decode_tok_s=dec, prefill_tok_s=6_000,
+             j_per_out_token=2.0, j_per_in_token=0.15, pue=pue, usd_per_1k_out=usd, usd_per_1k_in=usd / 4,
+             zone=zone, city=city, lat=lat, lon=lon)
+    for sid, zone, city, lat, lon, srv, dec, pue, usd in SITES
 ]
 BY_NAME = {n.name: n for n in NODES}
 
-# Cache path: lookup (embed + ANN search) runs at the edge proxy.
+# Cache path: lookup (embed + ANN search) runs at the user's edge node.
 LOOKUP_MS = 8.0
 LOOKUP_J = 1.0
 # Jev's own carbon per call is unpublished: swept in phase 4.
 JEV_G_PER_CALL = 0.01
 
 
-def synthetic_carbon(spec: NodeSpec, hours: int, rng: np.random.Generator) -> np.ndarray:
-    h = np.arange(hours)
-    local = (h + spec.utc_offset_h) % 24
-    shape = -np.cos(2 * np.pi * (local - spec.carbon_min_hour) / 24)  # -1 at min hour
+def synthetic_zone(zone: str, hours: int, rng: np.random.Generator) -> np.ndarray:
+    local = (np.arange(hours) + IST) % 24  # trace hour 0 = 00:00 UTC
+    shape = np.array([zone_shape(zone, h) for h in local])
     noise = np.zeros(hours)
     for i in range(1, hours):  # AR(1), ~day-long memory
         noise[i] = 0.96 * noise[i - 1] + rng.normal(0, 0.02)
-    return np.clip(spec.carbon_mean * (1 + spec.carbon_amp * shape + noise), 5, None)
+    return np.clip(shape * (1 + noise), 5, None)
+
+
+def measured_zones() -> dict[str, np.ndarray]:
+    """Hourly mean intensity per zone from the sampler's history, oldest first."""
+    if not HISTORY.exists():
+        return {}
+    h = pd.read_csv(HISTORY, parse_dates=["datetime"])
+    h = h[h.source == "electricitymaps"]
+    out = {}
+    for z, g in h.groupby("zone"):
+        s = g.set_index("datetime").carbon_intensity.resample("1h").mean().interpolate(limit=3).dropna()
+        if len(s) >= MIN_HISTORY_H:
+            out[z] = s.to_numpy(float)
+    return out
 
 
 def carbon_table(days: int = C.SIM_DAYS) -> pd.DataFrame:
-    """Hourly gCO2/kWh per node, indexed by hour since trace start (UTC)."""
+    """Hourly gCO2/kWh per node (its zone's), indexed by hour since trace start (UTC)."""
     hours = days * 24 + 1
     rng = np.random.default_rng(C.SEED)
-    cols, source = {}, {}
-    for spec in NODES:
-        path = C.RAW / "carbon" / f"{spec.name}.csv"
-        if path.exists():
-            real = pd.read_csv(path)["carbon_intensity"].to_numpy(float)
-            cols[spec.name] = np.resize(real, hours)
-            source[spec.name] = "electricitymaps"
+    measured = measured_zones()
+    zone_series, source = {}, {}
+    for z in ZONES:
+        if z in measured:
+            zone_series[z] = np.resize(measured[z], hours)  # tiled if shorter than the trace
+            source[z] = f"electricitymaps ({len(measured[z])} h)"
         else:
-            cols[spec.name] = synthetic_carbon(spec, hours, rng)
-            source[spec.name] = "synthetic"
-    df = pd.DataFrame(cols)
+            zone_series[z] = synthetic_zone(z, hours, rng)
+            source[z] = "synthetic"
+    df = pd.DataFrame({n.name: zone_series[n.zone] for n in NODES})
     df.attrs["source"] = source
+    df.attrs["zones"] = {z: s.round(1).tolist() for z, s in zone_series.items()}
     return df

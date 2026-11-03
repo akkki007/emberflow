@@ -1,3 +1,5 @@
+import type { Debts, Loc, Policy, RouteRow, Score, User } from "@/lib/india";
+
 export type Role = "user" | "assistant";
 
 export type Decision = {
@@ -6,13 +8,31 @@ export type Decision = {
   cosine: number | null;
   jev_p: number | null;
   jev_called: boolean;
-  candidates: { prompt: string; cosine: number; jev_p?: number }[];
+  jev_ms: number;
+  candidates: { prompt: string; cosine: number; jev_p?: number; score?: Score }[];
+  routes: RouteRow[];
+  baseline_region: string;
+  reason: string;
+  user: User;
+  embed_ms: number;
+  cache_size: number;
+  rules: { grey_lo: number; grey_hi: number; tau: number; slo_ms: number; follow_up: boolean; p_min: number };
+  policy: Policy;
+  debts: Debts;
+  hit_est: { edge: string; ttft_ms: number; carbon_g: number } | null;
+  dry_run: boolean;
+  jev_available: boolean;
 };
 
 export type Receipt = {
   action: Decision["action"];
   region: string;
+  node: string;
+  city: string;
   zone: string;
+  user_city: string;
+  user_zone: string;
+  cost_inr: number;
   carbon_intensity: number;
   renewable_pct: number | null;
   fossil_free_pct: number | null;
@@ -34,12 +54,16 @@ export type Receipt = {
   saved_g: number;
   model: string;
   energy_is_modelled: boolean;
+  dry_run: boolean;
+  debts_after: Debts;
 };
 
 export type Admission = {
   admitted: boolean;
   flags: Record<"time_sensitive" | "personal" | "creative", number>;
   entry_id: number | null;
+  by: "jev" | "rules";
+  persisted: boolean;
 };
 
 export type ChatMessage = {
@@ -53,18 +77,6 @@ export type ChatMessage = {
   streaming?: boolean;
 };
 
-export type GridNode = {
-  node: string;
-  zone: string;
-  carbon_intensity: number;
-  renewable_pct: number | null;
-  fossil_free_pct: number | null;
-  datetime: string | null;
-  is_estimated: boolean | null;
-  source: "electricitymaps" | "synthetic";
-  error: string | null;
-};
-
 type Handlers = {
   decision: (d: Decision) => void;
   token: (t: string) => void;
@@ -74,11 +86,11 @@ type Handlers = {
 };
 
 /** POST the conversation and dispatch the server-sent events as they arrive. */
-export async function streamChat(messages: { role: Role; content: string }[], on: Handlers, signal?: AbortSignal) {
+export async function streamChat(messages: { role: Role; content: string }[], loc: Loc | null, policy: Policy, on: Handlers, signal?: AbortSignal) {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, location: loc, policy }),
     signal,
   });
   if (!res.ok || !res.body) {
