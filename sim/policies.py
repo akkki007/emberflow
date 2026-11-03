@@ -11,8 +11,8 @@ from dataclasses import dataclass, field, replace
 
 from common import config as C
 from common.types import Action, ActionKind, SystemState
-from sim.model import J_PER_KWH, RouteEstimate, estimate_route
-from sim.regions import BY_NAME, LOOKUP_J, LOOKUP_MS
+from sim.model import RouteEstimate, estimate_route
+from sim.regions import BY_NAME
 
 
 @dataclass
@@ -24,6 +24,11 @@ class Context:
     cacheable: bool | None = None  # Jev admission gate, if the policy uses it
     edge: str = ""  # the user's nearest node, where the cache lives
     estimates: dict[str, RouteEstimate] = field(default_factory=dict)
+    # Filled for policies that use Jev (the joint policy reads them):
+    pred_out_tokens: float | None = None  # from Jev's answer-length Score
+    admit_flags: dict[str, float] = field(default_factory=dict)  # time_sensitive / personal / creative
+    jev_ms: float = 0.0  # grey-zone check latency, paid by every action once Jev is called
+    hit: tuple[float, float, float] | None = None  # (TTFT ms, carbon g, usd) of serving from cache
 
 
 def route_estimates(state: SystemState, ctx: Context, out_tokens: float) -> dict[str, RouteEstimate]:
@@ -118,70 +123,6 @@ class JevFixed(Policy):
         if best is not None and best.p_correct >= self.tau:
             return Action(ActionKind.CACHE, entry_id=best.entry_id)
         return self.route(state, ctx, admit=bool(ctx.cacheable))
-
-
-def joint_score(g: float, usd: float, ttft_ms: float, p: float | None, Q: float, Z: float,
-                V: float = C.JOINT_V) -> dict[str, float]:
-    """Drift-plus-penalty score of one action; lower is better. p is None for a route."""
-    terms = {
-        "carbon_cost": V * (g + C.JOINT_G_PER_USD * usd),
-        "quality": Q * (1 - p) if p is not None else 0.0,
-        "latency": (Z / C.L_SLO_MS) * (ttft_ms / C.L_SLO_MS),
-    }
-    terms["total"] = sum(terms.values())
-    return terms
-
-
-def hit_estimate(edge: str, edge_rtt_ms: float, intensity: float) -> tuple[float, float]:
-    """(TTFT ms, g CO2) of a cache hit at the edge. A Jev call is already sunk when this is compared."""
-    spec = BY_NAME[edge]
-    return edge_rtt_ms + LOOKUP_MS, LOOKUP_J * spec.pue / J_PER_KWH * intensity
-
-
-class Joint(Policy):
-    """Phase 4: one score for every action (each usable cached answer, each node).
-
-    A hit saves V·(carbon of the route it replaces) and costs Q·(1 − p): while
-    the false-hit debt Q is low, and the grid is dirty, lower-p reuses win;
-    as wrong reuses pile up, Q rises and the policy gets stricter by itself.
-    `hard_slo` restricts routes to nodes expected to meet the SLO when any do.
-    """
-
-    name = "joint"
-    uses_cache = True
-    uses_jev_verify = True
-    uses_jev_admit = True
-
-    def __init__(self, V: float = C.JOINT_V, p_min: float = C.JOINT_P_MIN, hard_slo: bool = False,
-                 name: str | None = None):
-        self.V, self.p_min, self.hard_slo = V, p_min, hard_slo
-        if name:
-            self.name = name
-
-    def decide(self, state, ctx):
-        est = route_estimates(state, ctx, ctx.mean_out_tokens)
-        ctx.estimates = est
-        rtt = {n.name: n.rtt_ms for n in state.nodes}
-        best, best_s = None, float("inf")
-
-        hits = {c.entry_id: (1.0 if c.cosine >= C.GREY_HI else c.p_correct) for c in state.candidates}
-        if ctx.exact_entry is not None:
-            hits[ctx.exact_entry] = 1.0
-        if hits and ctx.edge:
-            ms, g = hit_estimate(ctx.edge, rtt[ctx.edge], state.carbon_now[ctx.edge])
-            for e, p in hits.items():
-                if p is None or p < self.p_min:
-                    continue
-                s = joint_score(g, 0.0, ms, p, state.Q, state.Z, self.V)["total"]
-                if s < best_s:
-                    best, best_s = Action(ActionKind.CACHE, entry_id=e), s
-
-        ok = [e for e in est.values() if e.ttft_ms <= C.L_SLO_MS]
-        for e in (ok if self.hard_slo and ok else est.values()):
-            s = joint_score(e.carbon_g, e.usd, e.ttft_ms, None, state.Q, state.Z, self.V)["total"]
-            if s < best_s:
-                best, best_s = Action(ActionKind.ROUTE, region=e.node, admit=bool(ctx.cacheable)), s
-        return best
 
 
 BASELINES = [LatencyOnly, CarbonOnly, ExactMatch, SemanticFixed, JevFixed]

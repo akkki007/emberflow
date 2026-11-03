@@ -6,8 +6,8 @@
 
 Two decision policies, picked per request:
   * joint (phase 4, default): one drift-plus-penalty score for every usable
-    cached answer and every node (sim/policies.py: joint_score), with running
-    false-hit debt Q and latency debt Z kept across requests.
+    cached answer and every node (sim/joint.py, same objective as the simulator),
+    with running false-hit debt Q and latency debt Z (SLO units) kept across requests.
   * rules (jev_fixed): reuse if cosine ≥ 0.95 or Jev p ≥ τ, else the greenest
     node expected to meet the SLO.
 
@@ -38,7 +38,8 @@ from common.india import state_zone
 from server import india as I
 from server.grid import Grid
 from sim import model as M
-from sim.policies import hit_estimate, joint_score, slo_carbon
+from sim.joint import terms as joint_score
+from sim.policies import slo_carbon
 from sim.regions import JEV_G_PER_CALL, LOOKUP_J, LOOKUP_MS
 
 LLM_MODEL = "gpt-4o-mini"
@@ -115,6 +116,12 @@ def energy_carbon(node: str, in_tok: int, out_tok: float, intensity: float) -> t
     return kwh * 1000, kwh * intensity  # (Wh, gCO2)
 
 
+def hit_estimate(edge: str, edge_rtt_ms: float, intensity: float) -> tuple[float, float]:
+    """(TTFT ms, g CO2) of a cache hit at the edge. A Jev call is already sunk when this is compared."""
+    spec = I.NODES[edge].spec
+    return edge_rtt_ms + LOOKUP_MS, LOOKUP_J * spec.pue / M.J_PER_KWH * intensity
+
+
 def resolve_user(loc: dict | None) -> dict:
     """Where the user is. A known city from the picker, or coordinates from GeoIP.
     The cache edge is the nearest node."""
@@ -166,8 +173,8 @@ class Live:
         self.iso = json.loads(iso_path.read_text()) if iso_path.exists() else {"use": False}
         self.in_flight = {n: 0 for n in I.NODES}
         self.Q = 0.0  # false-hit debt (same bookkeeping as the simulator)
-        self.Z = 0.0  # latency-over-SLO debt, ms
-        self.V = C.JOINT_V
+        self.Z = 0.0  # latency debt in SLO units (+TTFT/SLO − 1 per request), as in the simulator
+        self.V = C.V_DEFAULT
 
     @property
     def has_llm(self) -> bool:
@@ -197,8 +204,9 @@ class Live:
         return out
 
     def debts(self) -> dict:
-        return {"Q": self.Q, "Z": self.Z, "V": self.V, "epsilon": C.EPSILON, "slo_ms": C.L_SLO_MS,
-                "g_per_usd": C.JOINT_G_PER_USD, "p_min": C.LIVE_P_MIN}
+        return {"Q": self.Q, "Z": self.Z, "V": self.V, "epsilon": C.EPSILON_JOINT, "slo_ms": C.L_SLO_MS,
+                "cost_weight": C.COST_WEIGHT, "carbon_ref_g": C.CARBON_REF_G, "usd_ref": C.USD_REF,
+                "p_min": C.LIVE_P_MIN}
 
     def route_table(self, user: dict, in_tok: int, grid: dict) -> tuple[dict, list[dict]]:
         """Score every node for this user right now, with the simulator's estimate."""
@@ -410,8 +418,8 @@ class Live:
 
         # Debts, booked exactly as the simulator does.
         hit = d.action != "route"
-        self.Q = max(self.Q + ((1 - (d.jev_p if d.jev_p is not None else 1.0)) if hit else 0.0) - C.EPSILON, 0.0)
-        self.Z = max(self.Z + ttft - C.L_SLO_MS, 0.0)
+        self.Q = max(self.Q + ((1 - (d.jev_p if d.jev_p is not None else 1.0)) if hit else 0.0) - C.EPSILON_JOINT, 0.0)
+        self.Z = max(self.Z + ttft / C.L_SLO_MS - 1.0, 0.0)
 
         zone = grid[served.zone]
         base = d.baseline_region

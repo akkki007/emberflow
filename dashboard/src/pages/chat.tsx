@@ -176,7 +176,7 @@ export function ChatPage() {
               onClick={() => fetch("/api/debts/reset", { method: "POST" })} style={{ height: "auto", padding: "2px 6px", display: "block", textAlign: "left" }}>
               <div style={{ fontSize: 11, color: "var(--color-fg-faint)" }}>Debts Q · Z</div>
               <div style={{ fontSize: 15, fontWeight: 600, fontFamily: "var(--font-display)", fontVariantNumeric: "tabular-nums" }}>
-                {live.debts.Q.toFixed(2)} · {fmtMs(live.debts.Z)}
+                {live.debts.Q.toFixed(2)} · {live.debts.Z.toFixed(2)}
               </div>
             </button>
           )}

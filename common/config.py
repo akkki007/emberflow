@@ -45,11 +45,17 @@ JEV_TAU = 0.80  # jev_fixed baseline: serve if calibrated p >= tau
 GATE3_MMC_TOL = 0.05  # relative error vs Erlang C
 GATE3_MGC_TOL = 0.15  # vs Allen–Cunneen (itself an approximation)
 
-# Joint drift-plus-penalty policy (phase 4). Per action:
-#   V·(g CO2 + G_PER_USD·$) + Q·(1 − p)·hit + (Z / SLO)·(TTFT / SLO)
-# Q is false-hit debt (+(1 − p) per hit, −ε per request), Z latency debt in ms.
-JOINT_V = 10.0  # weight on carbon+cost vs the two debts (proposed; swept)
-JOINT_V_SWEEP = [0.3, 1.0, 3.0, 10.0, 30.0, 100.0]
-JOINT_G_PER_USD = 100.0  # 1 cent of cost counts as 1 g CO2 (proposed)
-JOINT_P_MIN = 0.0  # simulator: pure formula. The live demo sets a safety floor.
-LIVE_P_MIN = 0.5  # live demo: never reuse an answer Jev rates below this
+# Joint policy (phase 4). Objective per request, unit-free:
+#   V·(carbon/CARBON_REF_G + COST_WEIGHT·usd/USD_REF) + Q·(1−p)·hit + Z·(TTFT/L_SLO)
+# The refs are latency_only's per-request means from phase 3, so 1.0 ≈ "as bad as
+# the fastest-only router".
+EPSILON_JOINT = 0.01  # ≤1% of all answers may be wrong cached answers
+V_DEFAULT = 100.0
+JOINT_ADMISSION = "all"  # admit every answer; Jev runs only in the grey zone (plan rule)
+COST_WEIGHT = 0.25
+CARBON_REF_G = 0.1915
+USD_REF = 0.000854
+LIVE_P_MIN = 0.5  # live demo only: never reuse an answer Jev rates below this
+
+# Gate 4.
+GATE4_MIN_CARBON_CUT = 0.0  # joint must beat every SLO-meeting baseline on carbon

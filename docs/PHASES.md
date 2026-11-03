@@ -9,7 +9,7 @@ original differs.
 | 1 | Workload & redundancy: `common/types.py`, trace (ShareGPT + QQP), embeddings, causal top-k, redundancy plot | ≥15% of requests have a prior neighbour ≥0.70 **and** ≥5% land in the grey zone. Fail → raise `--paraphrase-share` | **passed** |
 | 2 | Jev precompute & calibration: Noul verifier for every grey-zone (prompt, candidate), cacheability gate, cost Score; reliability diagram | calibration error δ small on held-out labelled pairs. Fail → isotonic recalibration, bound the residual | **passed** (after isotonic) |
 | 3 | Simulator & baselines: SimPy M/G/c per node, carbon by `sim_time`, the 5 baselines (joint + oracle are phase 4) | queues match M/G/c theory; baselines order as expected | **passed** |
-| 4 | Joint drift-plus-penalty policy (the contribution), V/ε/Jev-carbon sweeps, offline oracle | beats baselines on carbon at equal SLO; true false-hit ≤ ε + δ | **built, not yet run on the real trace** |
+| 4 | Joint drift-plus-penalty policy (the contribution), V/ε/Jev-carbon sweeps, offline oracle | beats baselines on carbon at equal SLO; true false-hit ≤ ε + δ | built; re-run needed on the India fleet |
 | 5 | Docker testbed replay (1–2k requests) + FastAPI + React dashboard | simulated vs measured latency agree | |
 
 ## Phase 1 results (2026-09-27)
@@ -81,19 +81,18 @@ clean FR capacity is scarce; TTFT SLO 400 ms mean.
 - Candidates are causal and assume an infinite cache; phase 3 eviction shrinks them.
 - Pair gaps are uniform over the trace, so some pairs are days apart.
 
-## Phase 4 status (2026-11-04)
+## India fleet (2026-11-04, merged on top of phase 4)
 
 - Fleet is now India-only: 5 Electricity Maps zones × 3 nodes (`common/india.py`).
   Simulated users come from 28 cities weighted by metro population; each request
-  gets its own RTT to every node, and its cache lives at its nearest node.
-- `Joint` policy (`sim/policies.py`): one drift-plus-penalty score per action,
-  `V·(g + w·$) + Q·(1−p)·hit + (Z/SLO)·(TTFT/SLO)`. `sim.run` runs it after the
-  baselines and checks gate 4; `--sweep` sweeps V and Jev's per-call carbon.
-  Writes `results/phase4/summary.json`.
-- Not yet run on the real trace: `data/` (trace, candidates, Jev tables) has to
-  be rebuilt with phases 1–2 first. A synthetic-trace smoke test runs end to end.
-- Phase-3 numbers above are from the old Europe/US fleet and will change.
+  gets its own RTT to every node, and its cache lives at its nearest node. The
+  joint policy (`sim/joint.py`) and the oracle (`sim/oracle.py`) use the same.
+- **The committed phase-3/4 results were produced on the old Edge/PL/FR/TX fleet**
+  and must be re-run (`sim.run`, then `sim.phase4`) on the India fleet.
+  `CARBON_REF_G` / `USD_REF` (latency_only's per-request means) should be
+  re-derived from the new phase-3 latency_only run.
 - Grid history: the live server samples all zones hourly into
   `data/carbon/history.csv` (also `scripts/observe.py`); the simulator replays a
   zone's history once it has 24 h of it, else uses the synthetic shape.
-- Offline oracle not built yet.
+- The live demo scores with `sim.joint.terms`, the same objective as the
+  simulator, plus a p ≥ 0.5 safety floor on reuse that the simulator doesn't have.

@@ -1,0 +1,454 @@
+{
+  "runs": {
+    "latency_only": {
+      "policy": "latency_only",
+      "n": 20000,
+      "carbon_g_per_1k": 191.47926774465716,
+      "cost_usd_per_1k": 0.8536651350000001,
+      "ttft_mean_ms": 49.188902266213,
+      "ttft_p50_ms": 55.199999999999996,
+      "ttft_p95_ms": 120.66666666666666,
+      "e2e_p50_ms": 6128.285714285714,
+      "e2e_p95_ms": 17873.574047619048,
+      "slo_met": true,
+      "hit_rate": 0.0,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 0,
+      "false_hit_rate_labelled": null,
+      "expected_false_hits_per_hit": null,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.5426,
+        "PL": 0.43535,
+        "FR": 0.019,
+        "TX": 0.00305
+      },
+      "utilisation": {
+        "Edge": 0.36679673235792826,
+        "PL": 0.08816580870167709,
+        "FR": 0.00783802289859085,
+        "TX": 0.0011999474513586525
+      },
+      "believed_wrong_per_request": 0.0,
+      "labelled_wrong_per_request": null
+    },
+    "carbon_only": {
+      "policy": "carbon_only",
+      "n": 20000,
+      "carbon_g_per_1k": 11.306054877638402,
+      "cost_usd_per_1k": 0.9771261300000001,
+      "ttft_mean_ms": 4160.841707312818,
+      "ttft_p50_ms": 162.33333333333334,
+      "ttft_p95_ms": 18774.68699266348,
+      "e2e_p50_ms": 7247.926560053555,
+      "e2e_p95_ms": 24737.820377542434,
+      "slo_met": false,
+      "hit_rate": 0.0,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 0,
+      "false_hit_rate_labelled": null,
+      "expected_false_hits_per_hit": null,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.0,
+        "PL": 0.0,
+        "FR": 1.0,
+        "TX": 0.0
+      },
+      "utilisation": {
+        "Edge": 0.0,
+        "PL": 0.0,
+        "FR": 0.39924038005333756,
+        "TX": 0.0
+      },
+      "believed_wrong_per_request": 0.0,
+      "labelled_wrong_per_request": null
+    },
+    "exact_match": {
+      "policy": "exact_match",
+      "n": 20000,
+      "carbon_g_per_1k": 34.51800434928824,
+      "cost_usd_per_1k": 0.822698985,
+      "ttft_mean_ms": 124.75003295929851,
+      "ttft_p50_ms": 124.5,
+      "ttft_p95_ms": 171.0,
+      "e2e_p50_ms": 4676.0,
+      "e2e_p95_ms": 12269.799999999992,
+      "slo_met": true,
+      "hit_rate": 0.0537,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 1074,
+      "false_hit_rate_labelled": 0.0,
+      "expected_false_hits_per_hit": 0.0,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.0014,
+        "PL": 0.06315,
+        "FR": 0.65745,
+        "TX": 0.2243
+      },
+      "utilisation": {
+        "Edge": 0.0011106122195270543,
+        "PL": 0.01290640877706222,
+        "FR": 0.26726077946359605,
+        "TX": 0.08962729484777193
+      },
+      "believed_wrong_per_request": 0.0,
+      "labelled_wrong_per_request": 0.0
+    },
+    "semantic_fixed": {
+      "policy": "semantic_fixed",
+      "n": 20000,
+      "carbon_g_per_1k": 32.605231587226505,
+      "cost_usd_per_1k": 0.7957943550000001,
+      "ttft_mean_ms": 120.88206912812073,
+      "ttft_p50_ms": 124.33333333333333,
+      "ttft_p95_ms": 169.17499999999987,
+      "e2e_p50_ms": 4494.083333333333,
+      "e2e_p95_ms": 12122.366666666665,
+      "slo_met": true,
+      "hit_rate": 0.08765,
+      "jev_hit_rate": 0.0,
+      "labelled_hits": 1297,
+      "false_hit_rate_labelled": 0.05319969159599075,
+      "expected_false_hits_per_hit": 0.0,
+      "jev_calls_per_request": 0.0,
+      "jev_tokens_per_request": 0.0,
+      "route_share": {
+        "Edge": 0.001,
+        "PL": 0.05795,
+        "FR": 0.6421,
+        "TX": 0.2113
+      },
+      "utilisation": {
+        "Edge": 0.0008087037341041581,
+        "PL": 0.011972328097645518,
+        "FR": 0.2605760778101575,
+        "TX": 0.0844843922336195
+      },
+      "believed_wrong_per_request": 0.0,
+      "labelled_wrong_per_request": 0.0046629529683885895
+    },
+    "jev_fixed": {
+      "policy": "jev_fixed",
+      "n": 20000,
+      "carbon_g_per_1k": 43.81614263396928,
+      "cost_usd_per_1k": 0.8401381112000001,
+      "ttft_mean_ms": 154.35537629626867,
+      "ttft_p50_ms": 125.66666666666667,
+      "ttft_p95_ms": 373.7049999999999,
+      "e2e_p50_ms": 4644.75,
+      "e2e_p95_ms": 12331.0,
+      "slo_met": true,
+      "hit_rate": 0.067,
+      "jev_hit_rate": 0.0231,
+      "labelled_hits": 1055,
+      "false_hit_rate_labelled": 0.026540284360189573,
+      "expected_false_hits_per_hit": 0.027736402143254908,
+      "jev_calls_per_request": 0.05425,
+      "jev_tokens_per_request": 567.8136,
+      "route_share": {
+        "Edge": 0.0013,
+        "PL": 0.0613,
+        "FR": 0.6508,
+        "TX": 0.2196
+      },
+      "utilisation": {
+        "Edge": 0.0011599923892431619,
+        "PL": 0.012697808831679307,
+        "FR": 0.26579654319925916,
+        "TX": 0.0876970221807384
+      },
+      "believed_wrong_per_request": 0.0018583389435980788,
+      "labelled_wrong_per_request": 0.0017781990521327014
+    },
+    "joint": {
+      "policy": "joint",
+      "n": 20000,
+      "carbon_g_per_1k": 30.274874249064993,
+      "cost_usd_per_1k": 0.7915219504000001,
+      "ttft_mean_ms": 383.04961378518306,
+      "ttft_p50_ms": 125.33333333333333,
+      "ttft_p95_ms": 703.0775204086549,
+      "e2e_p50_ms": 4572.083333333334,
+      "e2e_p95_ms": 12821.461413196601,
+      "slo_met": true,
+      "hit_rate": 0.1051,
+      "jev_hit_rate": 0.05005,
+      "labelled_hits": 1378,
+      "false_hit_rate_labelled": 0.062409288824383166,
+      "expected_false_hits_per_hit": 0.12866478038089046,
+      "jev_calls_per_request": 0.07,
+      "jev_tokens_per_request": 58.5462,
+      "route_share": {
+        "Edge": 0.00045,
+        "PL": 0.0746,
+        "FR": 0.66575,
+        "TX": 0.1541
+      },
+      "utilisation": {
+        "Edge": 0.0003201450064133834,
+        "PL": 0.015318042957337446,
+        "FR": 0.27094735384695795,
+        "TX": 0.06157846569720248
+      },
+      "believed_wrong_per_request": 0.013522668418031588,
+      "labelled_wrong_per_request": 0.006559216255442671,
+      "V": 100.0,
+      "admission": "all"
+    },
+    "joint_admission_gate": {
+      "policy": "joint_admission_gate",
+      "n": 20000,
+      "carbon_g_per_1k": 40.31593343978668,
+      "cost_usd_per_1k": 0.8162640682,
+      "ttft_mean_ms": 385.24121385541895,
+      "ttft_p50_ms": 125.0,
+      "ttft_p95_ms": 584.750000000125,
+      "e2e_p50_ms": 4605.666666666667,
+      "e2e_p95_ms": 12967.351568198092,
+      "slo_met": true,
+      "hit_rate": 0.09745,
+      "jev_hit_rate": 0.04635,
+      "labelled_hits": 1291,
+      "false_hit_rate_labelled": 0.06738962044926414,
+      "expected_false_hits_per_hit": 0.1391516687246217,
+      "jev_calls_per_request": 0.06495,
+      "jev_tokens_per_request": 564.8771,
+      "route_share": {
+        "Edge": 0.0009,
+        "PL": 0.08045,
+        "FR": 0.668,
+        "TX": 0.1532
+      },
+      "utilisation": {
+        "Edge": 0.0007462473370530801,
+        "PL": 0.016766535174403525,
+        "FR": 0.27146436806518764,
+        "TX": 0.060846546262575456
+      },
+      "believed_wrong_per_request": 0.013560330117214386,
+      "labelled_wrong_per_request": 0.0065671185127807894,
+      "V": 100.0,
+      "admission": "safety"
+    }
+  },
+  "oracle": {
+    "bound": {
+      "status": "optimal",
+      "objective_per_request": 0.2937852723670748,
+      "carbon_g_per_1k": 10.053033409332686,
+      "cost_usd_per_1k": 0.8242432730363127,
+      "ttft_mean_ms": 138.33675637720245,
+      "hit_rate": 0.15764959894820652,
+      "wrong_per_request": 0.010000000000000016,
+      "route_share": {
+        "Edge": 0.0,
+        "PL": 0.0001,
+        "FR": 0.8377004010517936,
+        "TX": 0.00455
+      },
+      "epsilon": 0.01,
+      "rho_max": 1.0,
+      "n_variables": 84211
+    },
+    "rho_0.7": {
+      "status": "optimal",
+      "objective_per_request": 0.2937852723670748,
+      "carbon_g_per_1k": 10.053033409332686,
+      "cost_usd_per_1k": 0.8242432730363127,
+      "ttft_mean_ms": 138.33675637720245,
+      "hit_rate": 0.15764959894820652,
+      "wrong_per_request": 0.010000000000000016,
+      "route_share": {
+        "Edge": 0.0,
+        "PL": 0.0001,
+        "FR": 0.8377004010517936,
+        "TX": 0.00455
+      },
+      "epsilon": 0.01,
+      "rho_max": 0.7,
+      "n_variables": 84211
+    }
+  },
+  "gate4": {
+    "pass": true,
+    "checks": {
+      "meets_slo": true,
+      "beats_every_slo_baseline_on_carbon": true,
+      "believed_wrong_within_eps_plus_delta": true,
+      "labelled_wrong_within_eps_plus_delta": true
+    },
+    "epsilon": 0.01,
+    "delta": 0.024514558398554605,
+    "best_baseline": "semantic_fixed",
+    "carbon_cut_vs_best_baseline": 0.07147188425658835,
+    "gap_to_bound": 2.011516327097795
+  },
+  "attribution": {
+    "no_cache_router": 36.605866237715276,
+    "semantic_fixed": {
+      "cache": -4.00063465048877,
+      "routing": 0.0
+    },
+    "joint": {
+      "routing": -1.2470818013599327,
+      "cache": -5.08391018729035
+    }
+  },
+  "frontier": {
+    "semantic_fixed": [
+      {
+        "knob": 0.75,
+        "carbon_g_per_1k": 31.583536548931512,
+        "labelled_wrong_per_request": 0.009320042342978124,
+        "false_hit_rate_labelled": 0.08609738884968243,
+        "hit_rate": 0.10825,
+        "ttft_mean_ms": 118.73419746145406,
+        "ttft_p95_ms": 168.67499999999987
+      },
+      {
+        "knob": 0.8,
+        "carbon_g_per_1k": 32.267462185310194,
+        "labelled_wrong_per_request": 0.006618638392857143,
+        "false_hit_rate_labelled": 0.06919642857142858,
+        "hit_rate": 0.09565,
+        "ttft_mean_ms": 120.02952412812071,
+        "ttft_p95_ms": 169.0
+      },
+      {
+        "knob": 0.83,
+        "carbon_g_per_1k": 32.605231587226505,
+        "labelled_wrong_per_request": 0.0046629529683885895,
+        "false_hit_rate_labelled": 0.05319969159599075,
+        "hit_rate": 0.08765,
+        "ttft_mean_ms": 120.88206912812073,
+        "ttft_p95_ms": 169.17499999999987
+      },
+      {
+        "knob": 0.87,
+        "carbon_g_per_1k": 33.13062350368231,
+        "labelled_wrong_per_request": 0.0027655601659751037,
+        "false_hit_rate_labelled": 0.03568464730290456,
+        "hit_rate": 0.0775,
+        "ttft_mean_ms": 121.95050079478743,
+        "ttft_p95_ms": 169.33333333333334
+      },
+      {
+        "knob": 0.9,
+        "carbon_g_per_1k": 33.45747508251303,
+        "labelled_wrong_per_request": 0.0018350649350649354,
+        "false_hit_rate_labelled": 0.025974025974025976,
+        "hit_rate": 0.07065,
+        "ttft_mean_ms": 122.6814207947874,
+        "ttft_p95_ms": 169.5083333333332
+      },
+      {
+        "knob": 0.95,
+        "carbon_g_per_1k": 34.07139792348111,
+        "labelled_wrong_per_request": 0.0005554511278195489,
+        "false_hit_rate_labelled": 0.009398496240601503,
+        "hit_rate": 0.0591,
+        "ttft_mean_ms": 123.97844079478742,
+        "ttft_p95_ms": 170.33333333333334
+      }
+    ],
+    "jev_fixed": [
+      {
+        "knob": 0.5,
+        "carbon_g_per_1k": 43.28427490728066,
+        "labelled_wrong_per_request": 0.003262801070472792,
+        "false_hit_rate_labelled": 0.042818911685994644,
+        "hit_rate": 0.0762,
+        "ttft_mean_ms": 150.48978137329112,
+        "ttft_p95_ms": 367.3099999999999
+      },
+      {
+        "knob": 0.8,
+        "carbon_g_per_1k": 43.81614263396928,
+        "labelled_wrong_per_request": 0.0017781990521327014,
+        "false_hit_rate_labelled": 0.026540284360189573,
+        "hit_rate": 0.067,
+        "ttft_mean_ms": 154.35537629626867,
+        "ttft_p95_ms": 373.7049999999999
+      },
+      {
+        "knob": 0.9,
+        "carbon_g_per_1k": 44.09742658028513,
+        "labelled_wrong_per_request": 0.001267808219178082,
+        "false_hit_rate_labelled": 0.02054794520547945,
+        "hit_rate": 0.0617,
+        "ttft_mean_ms": 156.31640813241629,
+        "ttft_p95_ms": 379.30499999999995
+      },
+      {
+        "knob": 0.95,
+        "carbon_g_per_1k": 44.74505786211375,
+        "labelled_wrong_per_request": 0.00048550000000000004,
+        "false_hit_rate_labelled": 0.01,
+        "hit_rate": 0.04855,
+        "ttft_mean_ms": 161.108534114276,
+        "ttft_p95_ms": 440.4083333329444
+      }
+    ],
+    "joint": [
+      {
+        "knob": 10,
+        "carbon_g_per_1k": 63.365154353473145,
+        "labelled_wrong_per_request": 0.00513216704288939,
+        "false_hit_rate_labelled": 0.05191873589164785,
+        "hit_rate": 0.09885,
+        "ttft_mean_ms": 371.8469588842681,
+        "ttft_p95_ms": 568.4004071656872
+      },
+      {
+        "knob": 30,
+        "carbon_g_per_1k": 40.38468001450831,
+        "labelled_wrong_per_request": 0.0055294292068198666,
+        "false_hit_rate_labelled": 0.05485544848035582,
+        "hit_rate": 0.1008,
+        "ttft_mean_ms": 376.46090838695335,
+        "ttft_p95_ms": 575.8683333352049
+      },
+      {
+        "knob": 100,
+        "carbon_g_per_1k": 30.274874249064993,
+        "labelled_wrong_per_request": 0.006559216255442671,
+        "false_hit_rate_labelled": 0.062409288824383166,
+        "hit_rate": 0.1051,
+        "ttft_mean_ms": 383.04961378518306,
+        "ttft_p95_ms": 703.0775204086549
+      },
+      {
+        "knob": 300,
+        "carbon_g_per_1k": 28.47539500821242,
+        "labelled_wrong_per_request": 0.00892210787792761,
+        "false_hit_rate_labelled": 0.0801987224982257,
+        "hit_rate": 0.11125,
+        "ttft_mean_ms": 393.5542965990549,
+        "ttft_p95_ms": 829.9496140603776
+      },
+      {
+        "knob": 1000,
+        "carbon_g_per_1k": 26.885112158833014,
+        "labelled_wrong_per_request": 0.012863036078965282,
+        "false_hit_rate_labelled": 0.10483321987746766,
+        "hit_rate": 0.1227,
+        "ttft_mean_ms": 398.04057127270977,
+        "ttft_p95_ms": 1200.2577318734416
+      }
+    ]
+  },
+  "config": {
+    "epsilon": 0.01,
+    "V": 100.0,
+    "cost_weight": 0.25,
+    "admission": "all",
+    "l_slo_ms": 400.0,
+    "carbon_ref_g": 0.1915,
+    "usd_ref": 0.000854
+  }
+}

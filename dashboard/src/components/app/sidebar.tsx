@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import { NavLink } from "react-router-dom";
-import { BarChart3, Gauge, LayoutDashboard, Leaf, MessageSquare, Repeat2 } from "lucide-react";
+import { Activity, BarChart3, Gauge, LayoutDashboard, Leaf, MessageSquare, Repeat2, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 
@@ -10,11 +10,14 @@ type NavItem = { label: string; href: string; Icon: IconComponent };
 // Views from the build plan's Frontend table get added here as their phase lands.
 const NAV: NavItem[] = [
   { label: "Live routing", href: "/chat", Icon: MessageSquare },
-  { label: "Overview", href: "/", Icon: LayoutDashboard },
+  { label: "Overview", href: "/overview", Icon: LayoutDashboard },
   { label: "Workload", href: "/workload", Icon: Repeat2 },
   { label: "Jev calibration", href: "/calibration", Icon: Gauge },
   { label: "Run comparison", href: "/runs", Icon: BarChart3 },
   { label: "Carbon over time", href: "/carbon", Icon: Leaf },
+  { label: "Joint policy", href: "/joint", Icon: Sparkles },
+  { label: "Sweep explorer", href: "/sweep", Icon: SlidersHorizontal },
+  { label: "Queue debt", href: "/queue", Icon: Activity },
 ];
 
 export function Sidebar() {
@@ -50,7 +53,6 @@ export function Sidebar() {
           <NavLink
             key={href}
             to={href}
-            end={href === "/"}
             style={({ isActive }) => ({
               display: "flex",
               alignItems: "center",

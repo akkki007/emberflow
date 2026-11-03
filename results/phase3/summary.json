@@ -127,8 +127,8 @@
     "jev_fixed": {
       "policy": "jev_fixed",
       "n": 20000,
-      "carbon_g_per_1k": 39.24314263396928,
-      "cost_usd_per_1k": 0.8292351254,
+      "carbon_g_per_1k": 43.81614263396928,
+      "cost_usd_per_1k": 0.8401381112000001,
       "ttft_mean_ms": 154.35537629626867,
       "ttft_p50_ms": 125.66666666666667,
       "ttft_p95_ms": 373.7049999999999,
@@ -141,7 +141,7 @@
       "false_hit_rate_labelled": 0.026540284360189573,
       "expected_false_hits_per_hit": 0.027736402143254908,
       "jev_calls_per_request": 0.05425,
-      "jev_tokens_per_request": 308.2187,
+      "jev_tokens_per_request": 567.8136,
       "route_share": {
         "Edge": 0.0013,
         "PL": 0.0613,

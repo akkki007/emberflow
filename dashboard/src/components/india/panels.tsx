@@ -84,7 +84,7 @@ export function DecisionTrace({ d, r, a, streaming }: { d?: Decision; r?: Receip
           {a && (a.admitted
             ? ` Saved to the cache${a.by === "rules" ? " by keyword rules (Jev unavailable)" : ""}${a.persisted ? "" : ", this session only"}.`
             : ` Not cached (${Object.entries(a.flags).filter(([, p]) => p >= 0.5).map(([k]) => k.replace("_", "-")).join(", ")}).`)}
-          {joint && <> Debts now Q {r.debts_after.Q.toFixed(2)}, Z {fmtMs(r.debts_after.Z)}.</>}</>}
+          {joint && <> Debts now Q {r.debts_after.Q.toFixed(2)}, Z {r.debts_after.Z.toFixed(2)}.</>}</>}
       </Step>
     </ol>
   );
@@ -123,7 +123,7 @@ export function RouteTable({ rows, chosen, baseline, slo, highlight, onHighlight
           <tr>
             <th>Option</th><th>Grid g/kWh</th><th>Load</th><th>RTT</th><th>Queue wait</th><th>Prefill</th>
             <th>First token</th><th>CO₂ est.</th><th>SLO</th>
-            {joint && <th title="V·(CO₂ + cost) + Q·(1−p)·hit + (Z/SLO)·(TTFT/SLO)">Joint score</th>}
+            {joint && <th title="V·(CO₂/C̄ + w·cost/$̄) + Q·(1−p)·hit + Z·TTFT/SLO">Joint score</th>}
           </tr>
         </thead>
         <tbody>
@@ -174,7 +174,7 @@ export function RouteTable({ rows, chosen, baseline, slo, highlight, onHighlight
 function ScoreCell({ s }: { s?: Score }) {
   if (!s) return <span style={faint}>—</span>;
   return (
-    <span title={`V·(CO₂+cost) ${s.carbon_cost.toFixed(3)} + Q·(1−p) ${s.quality.toFixed(3)} + latency ${s.latency.toFixed(3)}`}
+    <span title={`V·(CO₂/C̄ + w·cost/$̄) ${s.carbon_cost.toFixed(3)} + Q·(1−p) ${s.quality.toFixed(3)} + Z·TTFT/SLO ${s.latency.toFixed(3)}`}
       style={{ fontWeight: 500, borderBottom: "1px dotted var(--color-border-strong)", cursor: "help" }}>
       {s.total.toFixed(3)}
     </span>
@@ -296,10 +296,11 @@ export function FormulaPanel({ d, r, topo, policy, debts }: { d?: Decision; r?: 
       </Block>
       {joint ? (
         <Block title="3 · Joint policy (phase 4, active)">
-          <Eq>score(a) = V·(CO₂ + w·cost) + Q·(1 − p)·[a is a reuse] + (Z ⁄ SLO)·(TTFT ⁄ SLO)</Eq>
+          <Eq>score(a) = V·(CO₂ ⁄ C̄ + w·cost ⁄ $̄) + Q·(1 − p)·[a is a reuse] + Z·(TTFT ⁄ SLO)</Eq>
           <Eq>lowest score wins among: the best cached answer (p ≥ {d?.rules.p_min ?? D?.p_min ?? 0.5}) and every node meeting the SLO</Eq>
-          <Eq>after serving: Q ← max(Q + (1 − p)·hit − ε, 0)   Z ← max(Z + TTFT − SLO, 0)</Eq>
-          {D && <Sub>V = {D.V}, w = {D.g_per_usd} g per $, ε = {D.epsilon}, SLO = {D.slo_ms} ms. Debts {d ? "before this request" : "now"}: Q = <b>{D.Q.toFixed(3)}</b>, Z = <b>{fmtMs(D.Z)}</b>.
+          <Eq>after serving: Q ← max(Q + (1 − p)·hit − ε, 0)   Z ← max(Z + TTFT ⁄ SLO − 1, 0)</Eq>
+          {D && <Sub>V = {D.V}, w = {D.cost_weight}, C̄ = {D.carbon_ref_g} g and $̄ = ${D.usd_ref} (latency-only's per-request means, so 1.0 ≈ "as bad as fastest-only"),
+            ε = {D.epsilon}, SLO = {D.slo_ms} ms. Debts {d ? "before this request" : "now"}: Q = <b>{D.Q.toFixed(3)}</b>, Z = <b>{D.Z.toFixed(3)}</b>.
             {d && <> {d.reason}.</>}</Sub>}
           <div style={{ ...muted, fontSize: 12, marginTop: 6 }}>
             Why it adapts: reuse wins when Q·(1 − p) is smaller than V × the CO₂ it saves. A dirtier grid saves more, so lower-p reuses are accepted;

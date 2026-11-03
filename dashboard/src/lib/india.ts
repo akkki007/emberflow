@@ -8,7 +8,10 @@ export type User = City & { source: "explicit" | "default" | "geoip"; edge: stri
 export type Loc = { city: string; state?: string; lat?: number; lon?: number; source: "explicit" | "geoip" };
 export type Policy = "joint" | "rules";
 export type Score = { carbon_cost: number; quality: number; latency: number; total: number };
-export type Debts = { Q: number; Z: number; V: number; epsilon: number; slo_ms: number; g_per_usd: number; p_min: number };
+export type Debts = {
+  Q: number; Z: number; V: number; epsilon: number; slo_ms: number;
+  cost_weight: number; carbon_ref_g: number; usd_ref: number; p_min: number;
+};
 
 export type TopoNode = {
   id: string;

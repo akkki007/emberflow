@@ -1,4 +1,5 @@
 import { EmptyState, PageHeader } from "@/components/app/page-header";
+import { WhyBox } from "@/components/app/why-box";
 import { NearestNeighbourChart, PairCosineChart } from "@/components/app/cosine-charts";
 import { GatePill, StatCard } from "@/components/app/stat-card";
 import { pct, useResult, type Redundancy } from "@/lib/api";
@@ -27,6 +28,10 @@ export function WorkloadPage() {
         title="Redundancy check"
         description={`${r.n_requests.toLocaleString()} requests over the simulated trace, ${pct(r.paraphrase_share, 0)} of them QQP paraphrase pairs. Is there enough near-duplicate traffic for a cache, and enough ambiguous traffic for Jev?`}
         actions={<GatePill pass={r.gate1.pass} />}
+      />
+      <WhyBox
+        why="A cache only saves energy if people ask the same things again. Before building anything, we checked how often a question in 20,000 real chat prompts closely matches an earlier one."
+        read="Further right means “more similar to a past question”. The grey band is the unclear middle: similar, but maybe not the same question. That band is where we need Jev to decide."
       />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 32 }}>
