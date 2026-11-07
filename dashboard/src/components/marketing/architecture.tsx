@@ -48,10 +48,11 @@ function Label({ x, y, children, anchor = "middle" }: {
 }
 
 const REGIONS = [
-  { name: "Edge", zone: "India · IN-WE", color: "var(--color-region-edge)" },
-  { name: "PL", zone: "Poland", color: "var(--color-region-pl)" },
-  { name: "FR", zone: "France", color: "var(--color-region-fr)" },
-  { name: "TX", zone: "Texas", color: "var(--color-region-tx)" },
+  { name: "IN-NO", zone: "North", color: "var(--color-zone-no)" },
+  { name: "IN-WE", zone: "West", color: "var(--color-zone-we)" },
+  { name: "IN-SO", zone: "South", color: "var(--color-zone-so)" },
+  { name: "IN-EA", zone: "East", color: "var(--color-zone-ea)" },
+  { name: "IN-NE", zone: "North-East", color: "var(--color-zone-ne)" },
 ];
 
 // Main row geometry (one place to change spacing).
@@ -102,13 +103,13 @@ export function ArchitectureDiagram() {
       <Label x={618} y={MID - 10}>matches</Label>
 
       {/* Regions */}
-      <rect x={920} y={165} width={170} height={150} rx={8} fill="var(--color-bg-soft)" stroke="var(--color-border)" />
-      <text x={1005} y={186} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--color-fg-muted)" letterSpacing="0.04em">REGIONS</text>
+      <rect x={920} y={160} width={170} height={162} rx={8} fill="var(--color-bg-soft)" stroke="var(--color-border)" />
+      <text x={1005} y={180} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--color-fg-muted)" letterSpacing="0.04em">ZONES · 3 NODES EACH</text>
       {REGIONS.map((r, i) => (
         <g key={r.name}>
-          <rect x={934} y={199 + i * 26} width={10} height={10} rx={2} fill={r.color} />
-          <text x={952} y={208 + i * 26} fontSize={12} fontWeight={600} fill="var(--color-fg)">{r.name}</text>
-          <text x={990} y={208 + i * 26} fontSize={11} fill="var(--color-fg-muted)">{r.zone}</text>
+          <rect x={934} y={192 + i * 25} width={10} height={10} rx={2} fill={r.color} />
+          <text x={952} y={201 + i * 25} fontSize={12} fontWeight={600} fill="var(--color-fg)">{r.name}</text>
+          <text x={1004} y={201 + i * 25} fontSize={11} fill="var(--color-fg-muted)">{r.zone}</text>
         </g>
       ))}
       <Line d={`M840 ${MID} H916`} />

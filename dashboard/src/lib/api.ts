@@ -118,14 +118,25 @@ export type CarbonOverTime = {
   share: Record<string, Record<string, number[]>>;
 };
 
-export const REGIONS = ["Edge", "PL", "FR", "TX"] as const;
+/** The five India grid zones; simulator results report per node (e.g. "so-2"). */
+export const REGIONS = ["IN-NO", "IN-WE", "IN-SO", "IN-EA", "IN-NE"] as const;
 export const REGION_COLOR: Record<string, string> = {
-  Edge: "var(--color-region-edge)",
-  PL: "var(--color-region-pl)",
-  FR: "var(--color-region-fr)",
-  TX: "var(--color-region-tx)",
+  "IN-NO": "var(--color-zone-no)",
+  "IN-WE": "var(--color-zone-we)",
+  "IN-SO": "var(--color-zone-so)",
+  "IN-EA": "var(--color-zone-ea)",
+  "IN-NE": "var(--color-zone-ne)",
   cache: "var(--color-status-gray)",
 };
+const ZONE_OF_PREFIX: Record<string, string> = { no: "IN-NO", we: "IN-WE", so: "IN-SO", ea: "IN-EA", ne: "IN-NE" };
+export const zoneOf = (node: string) => ZONE_OF_PREFIX[node.slice(0, 2)] ?? node;
+
+/** Per-node shares (route_share, utilisation) summed per zone. */
+export function byZone(share: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [node, v] of Object.entries(share)) out[zoneOf(node)] = (out[zoneOf(node)] ?? 0) + v;
+  return out;
+}
 
 export type Run4 = RunSummary & {
   believed_wrong_per_request: number;
@@ -198,8 +209,8 @@ export type QueueDebt = Record<string, {
 
 // Policy series reuse the CVD-validated region slots (fixed order, never cycled).
 export const POLICY_COLOR: Record<string, string> = {
-  semantic_fixed: "var(--color-region-edge)",
-  joint: "var(--color-region-pl)",
-  jev_fixed: "var(--color-region-fr)",
-  joint_admission_gate: "var(--color-region-tx)",
+  semantic_fixed: "var(--color-zone-no)",
+  joint: "var(--color-zone-we)",
+  jev_fixed: "var(--color-zone-so)",
+  joint_admission_gate: "var(--color-zone-ea)",
 };

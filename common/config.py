@@ -1,6 +1,7 @@
 """Experiment constants. Values marked (proposed) come from the build plan and
 are expected to move once the redundancy plot and the simulator are in."""
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,8 +54,23 @@ EPSILON_JOINT = 0.01  # ≤1% of all answers may be wrong cached answers
 V_DEFAULT = 100.0
 JOINT_ADMISSION = "all"  # admit every answer; Jev runs only in the grey zone (plan rule)
 COST_WEIGHT = 0.25
-CARBON_REF_G = 0.1915
-USD_REF = 0.000854
+
+
+def _latency_only_refs() -> tuple[float, float] | None:
+    """latency_only's per-request carbon and cost from the last phase-3 run, if that
+    run used the India fleet (its config lists node zones). sim.run writes it."""
+    try:
+        s = json.loads((RESULTS / "phase3" / "summary.json").read_text())
+        if "zone" not in s["config"]["nodes"][0]:
+            return None
+        r = s["runs"]["latency_only"]
+        return r["carbon_g_per_1k"] / 1000, r["cost_usd_per_1k"] / 1000
+    except (OSError, KeyError, IndexError, ValueError):
+        return None
+
+
+# Fallbacks are the old Edge/PL/FR/TX fleet's values; re-running sim.run replaces them.
+CARBON_REF_G, USD_REF = _latency_only_refs() or (0.1915, 0.000854)
 LIVE_P_MIN = 0.5  # live demo only: never reuse an answer Jev rates below this
 
 # Gate 4.

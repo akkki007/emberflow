@@ -66,11 +66,12 @@
   --color-series-1: #0b6e99;
   --color-series-2: #ea4e43;
   --color-grey-zone: rgba(55, 53, 47, 0.06);
-  /* Region series (dataviz reference slots 1–4, CVD-validated). */
-  --color-region-edge: #2a78d6;
-  --color-region-pl: #eb6834;
-  --color-region-fr: #1baf7a;
-  --color-region-tx: #eda100;
+  /* India grid zones (categorical series). */
+  --color-zone-no: #2a78d6;
+  --color-zone-we: #eb6834;
+  --color-zone-so: #1baf7a;
+  --color-zone-ea: #eda100;
+  --color-zone-ne: #8a5cd0;
 
   /* Typography */
   --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
@@ -173,10 +174,11 @@
     --color-series-1: #529cca;
     --color-series-2: #ef5b51;
     --color-grey-zone: rgba(255, 255, 255, 0.06);
-    --color-region-edge: #3987e5;
-    --color-region-pl: #d95926;
-    --color-region-fr: #199e70;
-    --color-region-tx: #c98500;
+    --color-zone-no: #3987e5;
+    --color-zone-we: #d95926;
+    --color-zone-so: #199e70;
+    --color-zone-ea: #c98500;
+    --color-zone-ne: #9b72e0;
   }
 }
 
@@ -223,10 +225,11 @@ html[data-theme="dark"] {
   --color-series-1: #529cca;
   --color-series-2: #ef5b51;
   --color-grey-zone: rgba(255, 255, 255, 0.06);
-  --color-region-edge: #3987e5;
-  --color-region-pl: #d95926;
-  --color-region-fr: #199e70;
-  --color-region-tx: #c98500;
+  --color-zone-no: #3987e5;
+  --color-zone-we: #d95926;
+  --color-zone-so: #199e70;
+  --color-zone-ea: #c98500;
+  --color-zone-ne: #9b72e0;
 }
 
 @layer base {

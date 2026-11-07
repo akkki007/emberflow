@@ -4,7 +4,7 @@ import { ChartTip } from "@/components/app/kv-table";
 import { EmptyState, PageHeader } from "@/components/app/page-header";
 import { WhyBox } from "@/components/app/why-box";
 import { GatePill } from "@/components/app/stat-card";
-import { pct, REGION_COLOR, REGIONS, useResult, type Phase3Summary, type RunSummary } from "@/lib/api";
+import { byZone, pct, REGION_COLOR, REGIONS, useResult, type Phase3Summary, type RunSummary } from "@/lib/api";
 
 const AXIS = { fontSize: 12, fill: "var(--color-fg-muted)" };
 
@@ -136,7 +136,7 @@ export function RunsPage() {
         <div style={{ height: 34 * runs.length + 30 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={runs.map((r) => ({ policy: r.policy, ...r.route_share, cache: r.hit_rate }))}
+              data={runs.map((r) => ({ policy: r.policy, ...byZone(r.route_share), cache: r.hit_rate }))}
               layout="vertical" margin={{ left: 8, right: 16 }} barCategoryGap={6} stackOffset="expand"
             >
               <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(v) => pct(v, 0)} />

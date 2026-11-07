@@ -15,8 +15,12 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from common.india import CITIES, CITY, IST, STATE_ZONE, ZONES, km, rtt_ms as _rtt, zone_shape  # noqa: F401
+from common.india import CITY, IST, ZONES, km, rtt_ms as _rtt, zone_shape
 from sim.regions import BY_NAME, NODES as SPECS, NodeSpec
+
+
+# Re-exported for the server: `india.CITY`, `india.km`, `india.ZONES`.
+__all__ = ["CITY", "ZONES", "NODES", "IndiaNode", "BackgroundLoad", "km", "rtt_ms", "synthetic_intensity"]
 
 
 @dataclass(frozen=True)

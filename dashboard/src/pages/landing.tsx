@@ -231,8 +231,8 @@ function HeroMock() {
         </div>
         <div>
           <span className="ob-pill" style={{ color: "var(--color-status-blue)", background: "var(--color-status-blue-bg)" }}>
-            <span style={{ width: 8, height: 8, borderRadius: 2, background: REGION_COLOR.FR }} />
-            Routed to FR · Jev rejected the cached "reverse a list" answer (p 0.43)
+            <span style={{ width: 8, height: 8, borderRadius: 2, background: REGION_COLOR["IN-SO"] }} />
+            Routed to so-2 · Hyderabad · Jev rejected the cached "reverse a list" answer (p 0.43)
           </span>
           <p style={{ fontSize: 14, color: "var(--color-fg)", margin: "12px 0", lineHeight: 1.6 }}>
             Use slicing: <code style={{ fontFamily: "var(--font-mono)", fontSize: 13, background: "var(--color-nav-active-bg)", padding: "1px 5px", borderRadius: 3 }}>text[::-1]</code> returns
@@ -240,9 +240,9 @@ function HeroMock() {
           </p>
           <div className="ob-card-flat" style={{ padding: "12px 14px", background: "var(--color-bg-soft)", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
             {[
-              ["Grid", "47 g/kWh", "live · FR"],
-              ["CO₂", "19 mg", "estimated"],
-              ["Saved", "277 mg", "vs fastest route"],
+              ["Grid", "412 g/kWh", "IN-SO"],
+              ["CO₂", "118 mg", "estimated"],
+              ["Saved", "64 mg", "vs fastest route"],
               ["First token", "2.0 s", "gpt-4o-mini"],
             ].map(([k, v, h]) => (
               <div key={k}>
@@ -265,25 +265,26 @@ function HeroMock() {
           Grid right now
         </div>
         {[
-          ["Edge", "IN-WE", 628],
-          ["PL", "PL", 708],
-          ["FR", "FR", 47],
-          ["TX", "US-TEX-ERCO", 360],
+          ["North", "IN-NO", 561],
+          ["West", "IN-WE", 642],
+          ["South", "IN-SO", 412],
+          ["East", "IN-EA", 760],
+          ["North-East", "IN-NE", 305],
         ].map(([n, z, v]) => (
           <div key={n as string} style={{ marginBottom: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 500 }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: REGION_COLOR[n as string] }} />
+                <span style={{ width: 8, height: 8, borderRadius: 2, background: REGION_COLOR[z as string] }} />
                 {n} <span style={{ color: "var(--color-fg-faint)", fontWeight: 400 }}>{z}</span>
               </span>
               <span style={{ fontWeight: 600 }}>{v}</span>
             </div>
             <div style={{ height: 6, borderRadius: 3, background: "var(--color-nav-active-bg)" }}>
-              <div style={{ width: `${((v as number) / 800) * 100}%`, height: "100%", borderRadius: 3, background: REGION_COLOR[n as string] }} />
+              <div style={{ width: `${((v as number) / 800) * 100}%`, height: "100%", borderRadius: 3, background: REGION_COLOR[z as string] }} />
             </div>
           </div>
         ))}
-        <div style={{ fontSize: 11, color: "var(--color-fg-faint)", lineHeight: 1.45 }}>gCO₂/kWh from Electricity Maps</div>
+        <div style={{ fontSize: 11, color: "var(--color-fg-faint)", lineHeight: 1.45 }}>Illustrative gCO₂/kWh; the live page reads Electricity Maps</div>
       </div>
     </div>
   );
@@ -313,7 +314,7 @@ const FEATURES = [
   {
     Icon: Leaf,
     title: "Live carbon-aware routing",
-    body: "Reads grid carbon intensity and renewable share for India, Poland, France and Texas from Electricity Maps, every five minutes.",
+    body: "Reads carbon intensity and renewable share for India's five grid zones from Electricity Maps, and stores an hourly history.",
   },
   {
     Icon: Sparkles,

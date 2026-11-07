@@ -31,7 +31,7 @@ export function OverviewPage() {
       <PageHeader
         eyebrow="Overview"
         title="Carbon-aware cache routing"
-        description="Per request: reuse a semantically cached answer or route to Edge / PL / FR / TX, cutting carbon and cost while holding a latency SLO and a bound on wrong cached answers."
+        description="Per request: reuse a semantically cached answer or route to one of 15 nodes across India's five grid zones, cutting carbon and cost while holding a latency SLO and a bound on wrong cached answers."
         actions={
           <Link to="/joint" className="ob-btn ob-btn-primary">
             Phase 4 results

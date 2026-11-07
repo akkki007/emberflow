@@ -243,7 +243,8 @@ export function JointPage() {
         </table>
         <p style={{ fontSize: 12, color: "var(--color-fg-faint)", marginTop: 10, lineHeight: 1.5 }}>
           The oracle knows the future and ground truth, has an infinite cache and no queueing delay, so no online policy can reach it.
-          Most of the gap is queueing: it can send 84% of traffic to FR's single server, which in the real queue means multi-second waits.
+          Most of the gap is queueing: with only hourly capacity limits it can pile traffic onto the cleanest zone's small nodes, which in
+          the real queue means multi-second waits.
         </p>
       </div>
     </>

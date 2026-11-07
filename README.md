@@ -1,97 +1,89 @@
 # emberflow — EDI carbon-aware cache routing
 
-See `EDI — Carbon-Aware Cache Routing Build Plan.md` for the design and
-`docs/PHASES.md` for phase status.
+Per question, emberflow either reuses a cached answer it can trust or routes the
+question to the node with the cleanest grid that still answers fast enough, across
+15 nodes in India's five Electricity Maps zones. One drift-plus-penalty policy makes
+both decisions while bounding wrong reuses and average latency.
+
+See `docs/ARCHITECTURE.md` for how it works, `docs/PHASES.md` for each phase's
+gate and results, and `EDI — Carbon-Aware Cache Routing Build Plan.md` for the
+original design.
 
 ```
-common/      shared contract (types.py) and experiment constants (config.py)
-workload/    trace builder and embeddings
-jev/         Jev question sets and the one-off precompute
-sim/         SimPy simulator, cost model, baseline policies
-server/      chat demo backend (FastAPI): live cache, Jev, grid, routing
-analysis/    gate checks and figures
-dashboard/   React + Vite dashboard (design system from openbounty)
+common/      shared contract (types.py), constants (config.py), India topology (india.py)
+workload/    trace builder and embeddings                       (phase 1)
+jev/         Jev question sets and the one-off precompute        (phase 2)
+analysis/    gate checks and figures                             (phases 1–2)
+sim/         SimPy simulator, baselines, joint policy, oracle    (phases 3–4)
+server/      live backend (FastAPI): cache, Jev, grid, queues, joint policy
+dashboard/   React + Vite: landing page, live routing, result pages
+scripts/     pipeline.py (phases 1–4), observe.py (grid sampler), build_india_map.py
 results/     JSON outputs, read by the dashboard at /api/results/*
-figures/     matplotlib figures for the paper
 ```
 
-## Phase 1
-
-Downloads ShareGPT V3 (~670 MB) and QQP into `data/raw/` on first run.
+## Setup
 
 ```bash
 uv sync
-uv run python -c "from huggingface_hub import hf_hub_download as d; \
-  d('nyu-mll/glue','qqp/train-00000-of-00001.parquet',repo_type='dataset',local_dir='data/raw'); \
-  d('anon8231489123/ShareGPT_Vicuna_unfiltered','ShareGPT_V3_unfiltered_cleaned_split.json',repo_type='dataset',local_dir='data/raw')"
-uv run python -m workload.build_trace        # data/trace.parquet
-uv run python -m workload.embed              # data/embeddings.npy, data/candidates.parquet
-uv run python -m analysis.redundancy         # gate 1 → results/phase1/, figures/
+cd dashboard && pnpm install && cd ..
+cp .env.example .env      # then fill in the keys you have
 ```
 
-## Phase 2
+`.env.example` explains each key. All are optional for the live demo, and a
+missing one degrades visibly:
 
-Needs `TYPESAFE_API_KEY` in the environment or in a gitignored `.env`. The
-full precompute costs about $0.57 and takes about 22 min; it can be resumed.
+| Key | Used for | Without it |
+|---|---|---|
+| `OPENAI_API_KEY` | answers (gpt-4o-mini) | dry run: real routing, placeholder text, nothing cached to disk |
+| `TYPESAFE_API_KEY` | Jev reuse + cacheability checks; phase 2 | grey-zone matches count as misses, keyword rules decide caching; phase 2 can't run |
+| `ELECTRICITYMAPS_TOKEN` | live grid for the 5 zones; hourly history | synthetic grid, marked `*`, not stored |
+
+## Run the live system
 
 ```bash
-uv run python -m jev.precompute --estimate   # jobs and cost, no calls
-uv run python -m jev.precompute --limit 20   # smoke test
-uv run python -m jev.precompute              # data/jev_verify.parquet, data/jev_admit.parquet
-uv run python -m analysis.calibration        # gate 2 → results/phase2/, figures/, data/jev_isotonic.json
+uv run uvicorn server.app:app --port 8000     # backend (restart after editing .env)
+cd dashboard && pnpm dev                        # http://localhost:5173  (live page: /chat)
 ```
 
-## Phase 3
+The live page asks for the user's city (or detects it by IP via ipapi.co, only on
+click; `/chat?city=Chennai` preselects one). That sets their grid zone, their cache
+edge (nearest node) and the network delay to every node. It shows the India map
+coloured by grid intensity with each node's load and the path every answer took, a
+step-by-step decision trace, the 15-node scoring table with joint scores, live queues
+with per-zone Demand sliders, and the formulas filled in with each request's numbers.
+The header switches between the joint policy and the rules baseline and shows the
+policy's debts Q and Z.
+
+What is real and what is modelled: prompts, cache, Jev and grid data are real;
+the 15 nodes are simulated in front of one LLM endpoint (delay + queue + their zone's
+grid); background queue traffic is simulated; energy per token is modelled.
+
+While running, the backend samples all five zones hourly into
+`data/carbon/history.csv` (needs the Electricity Maps token); `scripts/observe.py
+--every 3600` does the same without the server. The simulator replays a zone's
+history once it has 24 hours of it.
+
+## Research pipeline (phases 1–4)
 
 ```bash
-uv run python -m sim.run               # queue check + all baselines → results/phase3/
-uv run python -m sim.run --skip-queue  # reuse the saved queue check (~2 min saved)
+uv run python scripts/pipeline.py            # everything, skipping finished steps
+uv run python scripts/pipeline.py --from 3   # only re-run the simulator phases
 ```
 
-## Phase 4
+| Phase | What | Needs |
+|---|---|---|
+| 1 | download ShareGPT + QQP (~700 MB), build the 20k trace, embed, gate 1 | nothing |
+| 2 | Jev precompute (~$0.57, ~22 min, resumable), calibration, gate 2 | `TYPESAFE_API_KEY` |
+| 3 | queue check vs theory, 5 baselines on the India fleet, gate 3 | phase 2 |
+| 4 | joint policy, oracle, V/ε and Jev-carbon sweeps, gate 4 | phase 3 |
 
-```bash
-uv run python -m sim.run --skip-queue --sweep   # baselines + joint policy + sweeps -> results/phase3, results/phase4
-uv run python scripts/observe.py --every 3600   # optional: collect grid history without the server
-```
+Phase 3 also fixes the joint policy's reference carbon and cost (`CARBON_REF_G`,
+`USD_REF` in `common/config.py`) from its latency-only run. The result pages show a
+banner while the committed results still come from the earlier Edge/PL/FR/TX fleet.
 
-## Chat demo
+Individual steps, if needed: `python -m workload.build_trace`, `-m workload.embed`,
+`-m analysis.redundancy`, `-m jev.precompute [--estimate|--limit 20]`,
+`-m analysis.calibration`, `-m sim.run [--skip-queue]`, `-m sim.phase4`.
 
-Runs without keys: no `OPENAI_API_KEY` → dry run (real routing, placeholder
-text, nothing cached to disk); no `TYPESAFE_API_KEY` → grey-zone matches count
-as misses and caching uses keyword rules; no `ELECTRICITYMAPS_TOKEN` →
-synthetic grid (marked *). Open `/chat?city=Chennai` to preselect a city, or
-use "Detect" (GeoIP via ipapi.co, only on click). The header switches between
-the joint policy (phase 4) and the rules baseline.
-
-A ChatGPT-style page (`/chat`): each answer comes from the semantic cache (Jev
-checks grey-zone matches live) or from the region whose grid is cleanest right
-now within the latency SLO. An eco receipt under each reply shows the grid
-intensity and renewable share (live, Electricity Maps), estimated energy and
-CO₂, cost, time to first token, and CO₂ saved vs latency-only routing.
-
-`.env` (gitignored) needs `OPENAI_API_KEY`, `TYPESAFE_API_KEY`,
-`ELECTRICITYMAPS_TOKEN`. The fleet is India-only (`server/india.py`): the 5
-Electricity Maps zones IN-NO, IN-WE, IN-SO, IN-EA, IN-NE with 3 nodes each.
-The user picks a city first; that sets their zone, their cache edge (nearest
-node) and the network delay to every node (from distance). Answers come from
-`gpt-4o-mini`; nodes are simulated in front of it (delay + queue + that zone's
-live intensity). Queues include simulated background traffic, adjustable per
-zone from the page. Energy per token is modelled, not measured.
-
-The page (`/chat`, "Live routing") shows the India map coloured by live grid
-intensity, every node's load, the path each answer took, a step-by-step
-decision trace, the full 15-node scoring table and the formulas with the
-request's own numbers. The map asset is built once from datameet boundaries:
+The India map asset is prebuilt; to rebuild it from datameet boundaries:
 `python scripts/build_india_map.py` (needs `data/raw/geo/dm_states.geojson`).
-
-```bash
-uv run uvicorn server.app:app --port 8000     # backend
-cd dashboard && pnpm dev                        # open http://localhost:5173/chat
-```
-
-## Dashboard
-
-```bash
-cd dashboard && pnpm install && pnpm dev
-```

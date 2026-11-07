@@ -14,8 +14,6 @@ const COLUMNS: Array<{ title: string; items: Array<{ label: string; href: string
   {
     title: "Research",
     items: [
-      { label: "Workload", href: "/workload" },
-      { label: "Jev calibration", href: "/calibration" },
       { label: "Sweep explorer", href: "/sweep" },
     ],
   },

@@ -8,7 +8,7 @@ import { StatCard } from "@/components/app/stat-card";
 import { pct, useResult, type Phase4Summary, type Sweep } from "@/lib/api";
 
 const AXIS = { fontSize: 12, fill: "var(--color-fg-muted)" };
-const HILITE = "var(--color-region-pl)";
+const HILITE = "var(--color-zone-we)";
 const FADED = "var(--color-border-strong)";
 
 function Slider({ label, values, index, onChange, format }: {

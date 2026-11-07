@@ -21,7 +21,6 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
-import os
 from contextlib import asynccontextmanager, suppress
 from dataclasses import asdict
 
@@ -162,7 +161,7 @@ async def grid_history(hours: int = 72):
 async def surge(req: Surge):
     if req.zone not in I.ZONES:
         raise HTTPException(400, f"unknown zone {req.zone}")
-    live.load.surge[req.zone] = max(0.0, min(req.factor, 4.0))
+    live.load.surge[req.zone] = max(0.0, min(req.factor, 8.0))
     return {"surge": live.load.surge}
 
 

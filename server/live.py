@@ -57,7 +57,7 @@ POLICIES = ("joint", "rules")
 # Admission fallback when Jev is unavailable: the safety-net rules planned for EmberCheck.
 _RULES = {
     "time_sensitive": re.compile(r"\b(today|tonight|now|latest|current|this (week|month|year)|news|price|weather|score)\b", re.I),
-    "personal": re.compile(r"\b(my|mine|me|i am|i'm)\b|@|\b\d{10}\b", re.I),
+    "personal": re.compile(r"\b(my|mine|i am|i'm)\b|@|\b\d{10}\b", re.I),
     "creative": re.compile(r"\b(write|poem|story|joke|song|lyrics|imagine|creative)\b", re.I),
 }
 

@@ -220,7 +220,7 @@ export function FleetPanel({ topo, live, history, highlight, onHighlight }: {
             </div>
             <label style={{ fontSize: 11, ...muted }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}><span>Demand</span><b style={{ color: "var(--color-fg)", fontVariantNumeric: "tabular-nums" }}>×{surge.toFixed(1)}</b></div>
-              <input type="range" min={0} max={4} step={0.5} value={surge} onChange={(e) => setSurge(z, Number(e.target.value))}
+              <input type="range" min={0} max={8} step={0.5} value={surge} onChange={(e) => setSurge(z, Number(e.target.value))}
                 style={{ width: "100%", accentColor: "var(--color-fg)" }} aria-label={`Simulated demand in ${topo.zones[z].name}`} />
             </label>
           </div>

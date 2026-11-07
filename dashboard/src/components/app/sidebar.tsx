@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import { NavLink } from "react-router-dom";
-import { Activity, BarChart3, Gauge, LayoutDashboard, Leaf, MessageSquare, Repeat2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Activity, BarChart3, LayoutDashboard, MessageSquare, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 
@@ -11,10 +11,7 @@ type NavItem = { label: string; href: string; Icon: IconComponent };
 const NAV: NavItem[] = [
   { label: "Live routing", href: "/chat", Icon: MessageSquare },
   { label: "Overview", href: "/overview", Icon: LayoutDashboard },
-  { label: "Workload", href: "/workload", Icon: Repeat2 },
-  { label: "Jev calibration", href: "/calibration", Icon: Gauge },
   { label: "Run comparison", href: "/runs", Icon: BarChart3 },
-  { label: "Carbon over time", href: "/carbon", Icon: Leaf },
   { label: "Joint policy", href: "/joint", Icon: Sparkles },
   { label: "Sweep explorer", href: "/sweep", Icon: SlidersHorizontal },
   { label: "Queue debt", href: "/queue", Icon: Activity },
