@@ -238,6 +238,42 @@ export function FleetPanel({ topo, live, history, highlight, onHighlight }: {
   );
 }
 
+/** Compact live queues for the floating panel on the map: one line per node, grouped by zone. */
+export function QueueList({ topo, live, highlight, onHighlight }: {
+  topo: Topology; live: LiveState | null; highlight: string | null; onHighlight: (n: string | null) => void;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {ZONE_ORDER.map((z) => {
+        const g = live?.grid[z];
+        return (
+          <div key={z}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
+              <span style={{ fontWeight: 600 }}>{topo.zones[z].name} <span style={faint}>{z}</span></span>
+              {g && <span style={{ ...muted, fontVariantNumeric: "tabular-nums" }}>
+                <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: 2, background: intensityColor(g.carbon_intensity), marginRight: 4 }} />
+                {g.carbon_intensity.toFixed(0)} g/kWh{g.source === "synthetic" ? " *" : ""}
+              </span>}
+            </div>
+            {topo.nodes.filter((n) => n.zone === z).map((n) => {
+              const l = live?.nodes[n.id];
+              return (
+                <div key={n.id} onMouseEnter={() => onHighlight(n.id)} onMouseLeave={() => onHighlight(null)}
+                  style={{ display: "grid", gridTemplateColumns: "44px 1fr auto", alignItems: "center", gap: 6, padding: "2px 4px", borderRadius: "var(--radius-2)",
+                    background: highlight === n.id ? "var(--color-nav-active-bg)" : undefined, cursor: "default" }}>
+                  <span className="ef-mono" style={{ fontSize: 11 }}>{n.id}</span>
+                  <Slots servers={n.servers} busy={l?.busy ?? 0} queued={l?.queued ?? 0} level={loadLevel(l)} demo={l?.demo_in_flight ?? 0} />
+                  <span className="ef-mono" style={{ fontSize: 10.5, ...faint }}>{l ? `${l.busy}/${n.servers}${l.queued ? ` +${l.queued}` : ""}` : "—"}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Spark({ points }: { points: { t: string; g: number }[] }) {
   if (points.length < 2) {
     return <div style={{ fontSize: 10, ...faint, marginTop: 3 }}>{points.length ? "1 hourly sample stored" : "no history yet"}</div>;
@@ -256,7 +292,7 @@ function Spark({ points }: { points: { t: string; g: number }[] }) {
 
 function Slots({ servers, busy, queued, level, demo }: { servers: number; busy: number; queued: number; level: ReturnType<typeof loadLevel>; demo: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 4, height: 12 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 4, height: 12, flexWrap: "nowrap" }}>
       {Array.from({ length: servers }, (_, i) => (
         <span key={i} style={{
           width: 10, height: 10, borderRadius: 2, background: i < busy ? LOAD_COLOR[level] : "transparent",

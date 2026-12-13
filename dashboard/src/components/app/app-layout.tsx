@@ -5,9 +5,12 @@ import { useResult } from "@/lib/api";
 import { AppHeader } from "./app-header";
 import { Sidebar } from "./sidebar";
 
+const LIVE_PATHS = ["/chat", "/map", "/routes", "/fleet", "/model", "/location"];
+
 export function AppLayout() {
-  // The chat demo uses the full width; report pages keep the reading width.
-  const wide = useLocation().pathname.startsWith("/chat");
+  // Live-system pages use the full width; report pages keep the reading width.
+  const { pathname } = useLocation();
+  const wide = LIVE_PATHS.some((p) => pathname.startsWith(p));
   return (
     <div
       style={{
@@ -21,7 +24,7 @@ export function AppLayout() {
       <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
         <AppHeader />
         <main style={{ flex: 1, padding: wide ? "24px 28px" : "32px 36px", minWidth: 0 }}>
-          <div style={{ maxWidth: wide ? 1480 : 1080, margin: "0 auto" }}>
+          <div style={{ maxWidth: wide ? 1600 : 1080, margin: "0 auto" }}>
             {!wide && <StaleResults />}
             <Outlet />
           </div>

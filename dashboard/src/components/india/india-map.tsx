@@ -28,13 +28,16 @@ const NUDGE: Record<string, [number, number]> = { "no-2": [9, 5], "ne-2": [8, 4]
 export type MapPath = { node: string; kind: "route" | "cache" | "preview"; pending?: boolean };
 
 export function IndiaMap({
-  topo, live, path, highlight, onHighlight,
+  topo, live, path, highlight, onHighlight, fit = "width", legend = true,
 }: {
   topo: Topology;
   live: LiveState | null;
   path: MapPath | null;
   highlight: string | null;
   onHighlight: (node: string | null) => void;
+  /** "width": scale to the container's width. "height": fill a tall container, keeping the aspect ratio. */
+  fit?: "width" | "height";
+  legend?: boolean;
 }) {
   const [hoverZone, setHoverZone] = useState<ZoneId | null>(null);
   const { project, d } = useMemo(() => {
@@ -52,9 +55,12 @@ export function IndiaMap({
   const hovered = highlight ? topo.nodes.find((n) => n.id === highlight) : null;
   const previewRow = live && hovered ? live.preview.routes.find((r) => r.node === hovered.id) : null;
 
+  const tall = fit === "height";
   return (
-    <div style={{ position: "relative" }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img"
+    <div style={tall ? { height: "100%", display: "flex", flexDirection: "column" } : undefined}>
+    <div style={tall ? { flex: 1, minHeight: 0, display: "flex", justifyContent: "center", alignItems: "center", containerType: "size" } : undefined}>
+    <div style={tall ? { position: "relative", width: `min(100cqw, calc(100cqh * ${W} / ${H}))`, aspectRatio: `${W} / ${H}` } : { position: "relative" }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: tall ? "100%" : "auto", display: "block" }} role="img"
         aria-label="Map of India's five grid zones with inference nodes">
         <g>
           {GEO.features.map((f) => {
@@ -136,8 +142,9 @@ export function IndiaMap({
           {previewRow && <TipRow k="Network RTT" v={fmtMs(previewRow.rtt_ms)} />}
         </NodeTip>
       )}
-
-      <Legend />
+    </div>
+    </div>
+      {legend && <Legend />}
     </div>
   );
 }

@@ -1,20 +1,35 @@
 import type { ComponentType, SVGProps } from "react";
 import { NavLink } from "react-router-dom";
-import { Activity, BarChart3, LayoutDashboard, MessageSquare, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Activity, BarChart3, Calculator, LayoutDashboard, Map as MapIcon, MapPin, MessageSquare, Route, Server, SlidersHorizontal, Sparkles } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
 type NavItem = { label: string; href: string; Icon: IconComponent };
 
-// Views from the build plan's Frontend table get added here as their phase lands.
-const NAV: NavItem[] = [
-  { label: "Live routing", href: "/chat", Icon: MessageSquare },
-  { label: "Overview", href: "/overview", Icon: LayoutDashboard },
-  { label: "Run comparison", href: "/runs", Icon: BarChart3 },
-  { label: "Joint policy", href: "/joint", Icon: Sparkles },
-  { label: "Sweep explorer", href: "/sweep", Icon: SlidersHorizontal },
-  { label: "Queue debt", href: "/queue", Icon: Activity },
+// Live system: one shared session across these pages. Research results: replays of simulator runs.
+const GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Live system",
+    items: [
+      { label: "Chat console", href: "/chat", Icon: MessageSquare },
+      { label: "Network map", href: "/map", Icon: MapIcon },
+      { label: "Route scoring", href: "/routes", Icon: Route },
+      { label: "Fleet & queues", href: "/fleet", Icon: Server },
+      { label: "Cost model", href: "/model", Icon: Calculator },
+      { label: "Location", href: "/location", Icon: MapPin },
+    ],
+  },
+  {
+    title: "Research results",
+    items: [
+      { label: "Overview", href: "/overview", Icon: LayoutDashboard },
+      { label: "Run comparison", href: "/runs", Icon: BarChart3 },
+      { label: "Joint policy", href: "/joint", Icon: Sparkles },
+      { label: "Sweep explorer", href: "/sweep", Icon: SlidersHorizontal },
+      { label: "Queue debt", href: "/queue", Icon: Activity },
+    ],
+  },
 ];
 
 export function Sidebar() {
@@ -45,8 +60,12 @@ export function Sidebar() {
         <Logo size={20} withWordmark />
       </NavLink>
 
-      <nav style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-        {NAV.map(({ label, href, Icon }) => (
+      {GROUPS.map((g) => (
+      <nav key={g.title} style={{ display: "flex", flexDirection: "column", gap: 1, marginBottom: 18 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--color-fg-faint)", padding: "0 8px 6px" }}>
+          {g.title}
+        </div>
+        {g.items.map(({ label, href, Icon }) => (
           <NavLink
             key={href}
             to={href}
@@ -79,6 +98,7 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
+      ))}
 
       <div style={{ flex: 1 }} />
       <div
@@ -89,7 +109,7 @@ export function Sidebar() {
           lineHeight: 1.5,
         }}
       >
-        Live routing runs on the India fleet. The other views replay simulator runs.
+        Live system: 15 India nodes, one shared session across its pages. Research results replay simulator runs.
       </div>
     </aside>
   );
